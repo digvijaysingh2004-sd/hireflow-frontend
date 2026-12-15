@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';
 import { useToast } from '../../../components/ui/ToastContext';
+import { getErrorMessage } from '../../../lib/apiError';
 import { applicationsApi } from '../api/applicationsApi';
 import { AlertCircle } from 'lucide-react';
 
@@ -34,8 +35,8 @@ export const WithdrawApplicationModal: React.FC<WithdrawApplicationModalProps> =
       addToast('Application withdrawn successfully', 'success');
       onSuccess();
       onClose();
-    } catch (err: any) {
-      addToast(err.response?.data?.error?.message || 'Failed to withdraw application', 'error');
+    } catch (err: unknown) {
+      addToast(getErrorMessage(err, 'Failed to withdraw application'), 'error');
     } finally {
       setLoading(false);
     }
@@ -58,6 +59,7 @@ export const WithdrawApplicationModal: React.FC<WithdrawApplicationModalProps> =
           <textarea
             required
             rows={3}
+            maxLength={500}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="e.g., Accepted another offer, Position no longer fits goals..."

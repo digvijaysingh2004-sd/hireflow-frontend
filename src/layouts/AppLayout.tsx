@@ -5,7 +5,6 @@ import {
   FileText,
   Calendar,
   UserCheck,
-  PlusCircle,
   Users,
   Activity,
   Shield,

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { interviewsApi } from '../api/interviewsApi';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
@@ -7,38 +7,49 @@ import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { DataTable, Column } from '../../../components/ui/DataTable';
 import { useToast } from '../../../components/ui/ToastContext';
-import { Calendar, Video, Clock, CheckCircle2, XCircle, Search, ExternalLink } from 'lucide-react';
-import { Interview, InterviewStatus } from '../types';
+import { getErrorMessage } from '../../../lib/apiError';
+import { safeHttpUrl } from '../../../lib/url';
+import { useCandidates } from '../../auth/hooks/useUserProfiles';
+import { Calendar, Video, CheckCircle2, XCircle, Search, ExternalLink } from 'lucide-react';
+import { Interview, InterviewStatus, isPending } from '../types';
 
 export const RecruiterInterviewsPage: React.FC = () => {
   const { addToast } = useToast();
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [page, setPage] = useState(1);
+  const queryClient = useQueryClient();
 
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['recruiter-interviews', statusFilter],
+    queryKey: ['recruiter-interviews', statusFilter, page],
     queryFn: () =>
-      interviewsApi.getInterviews(
-        statusFilter !== 'ALL' ? { status: statusFilter as InterviewStatus } : undefined
-      ),
+      interviewsApi.getInterviews({
+        status: statusFilter !== 'ALL' ? (statusFilter as InterviewStatus) : undefined,
+        page,
+        pageSize: 20,
+      }),
   });
 
   const interviews = data?.data || [];
 
+  const getCandidate = useCandidates(interviews);
+
   const filteredInterviews = interviews.filter((item) => {
-    if (!searchTerm.trim()) return true;
-    const title = item.title?.toLowerCase() || '';
-    const emails = item.interviewerEmails?.join(' ')?.toLowerCase() || '';
-    return title.includes(searchTerm.toLowerCase()) || emails.includes(searchTerm.toLowerCase());
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return true;
+    const { name, email } = getCandidate(item);
+    return [item.jobTitle, item.companyName, name, email].some((text) =>
+      text?.toLowerCase().includes(term)
+    );
   });
 
-  const handleUpdateStatus = async (interviewId: string, status: InterviewStatus) => {
+  const runUpdate = async (update: () => Promise<unknown>, successMessage: string) => {
     try {
-      await interviewsApi.updateInterviewStatus(interviewId, status);
-      addToast(`Interview status updated to ${status}`, 'success');
-      refetch();
-    } catch (err: any) {
-      addToast(err.response?.data?.error?.message || 'Failed to update status', 'error');
+      await update();
+      addToast(successMessage, 'success');
+      queryClient.invalidateQueries();
+    } catch (err: unknown) {
+      addToast(getErrorMessage(err, 'Failed to update interview'), 'error');
     }
   };
 
@@ -59,23 +70,31 @@ export const RecruiterInterviewsPage: React.FC = () => {
 
   const columns: Column<Interview>[] = [
     {
-      header: 'Interview Title & Type',
+      header: 'Job',
       accessor: (item) => (
         <div>
-          <span className="font-bold text-slate-900 text-sm block">{item.title}</span>
-          {item.type && (
-            <span className="inline-block mt-0.5 px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
-              {item.type}
-            </span>
-          )}
+          <span className="font-bold text-slate-900 text-sm block">{item.jobTitle}</span>
+          <span className="text-xs text-slate-500">{item.companyName}</span>
         </div>
       ),
     },
     {
+      header: 'Candidate',
+      accessor: (item) => {
+        const { name, email } = getCandidate(item);
+        return (
+          <div className="text-xs">
+            <span className="font-semibold text-slate-800 block">{name}</span>
+            {email && email !== name && <span className="text-slate-500">{email}</span>}
+          </div>
+        );
+      },
+    },
+    {
       header: 'Date & Time',
       accessor: (item) => {
-        const start = new Date(item.startTimeUtc);
-        const end = new Date(item.endTimeUtc);
+        const start = new Date(item.startsAtUtc);
+        const end = new Date(item.endsAtUtc);
         return (
           <div className="text-xs space-y-0.5">
             <span className="font-semibold text-slate-800 block">
@@ -93,9 +112,9 @@ export const RecruiterInterviewsPage: React.FC = () => {
       header: 'Meeting Link',
       accessor: (item) => (
         <div>
-          {item.meetingUrl ? (
+          {safeHttpUrl(item.meetingUrl) ? (
             <a
-              href={item.meetingUrl}
+              href={safeHttpUrl(item.meetingUrl)}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:underline"
@@ -122,14 +141,19 @@ export const RecruiterInterviewsPage: React.FC = () => {
       header: 'Actions',
       accessor: (item) => (
         <div className="flex items-center justify-end gap-1.5">
-          {item.status === 'Scheduled' && (
+          {isPending(item.status) && (
             <>
               <Button
                 variant="ghost"
                 size="sm"
                 className="text-emerald-600 hover:bg-emerald-50"
-                icon={<CheckCircle2 className="w-3.5 h-3.5" />}
-                onClick={() => handleUpdateStatus(item.id, 'Completed')}
+                leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
+                onClick={() =>
+                  runUpdate(
+                    () => interviewsApi.updateInterviewStatus(item.id, 'Completed'),
+                    'Interview marked as completed'
+                  )
+                }
               >
                 Mark Complete
               </Button>
@@ -138,8 +162,10 @@ export const RecruiterInterviewsPage: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 className="text-red-600 hover:bg-red-50"
-                icon={<XCircle className="w-3.5 h-3.5" />}
-                onClick={() => handleUpdateStatus(item.id, 'Cancelled')}
+                leftIcon={<XCircle className="w-3.5 h-3.5" />}
+                onClick={() =>
+                  runUpdate(() => interviewsApi.cancelInterview(item.id), 'Interview cancelled')
+                }
               >
                 Cancel
               </Button>
@@ -168,7 +194,7 @@ export const RecruiterInterviewsPage: React.FC = () => {
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-col md:flex-row items-center gap-4 justify-between">
         <div className="w-full md:w-80">
           <Input
-            placeholder="Search interview title or interviewer..."
+            placeholder="Filter this page by job or candidate..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             leftIcon={<Search className="w-4 h-4 text-slate-400" />}
@@ -178,13 +204,17 @@ export const RecruiterInterviewsPage: React.FC = () => {
         <div className="w-full md:w-56">
           <Select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
             options={[
               { label: 'All Interview Statuses', value: 'ALL' },
               { label: 'Scheduled', value: 'Scheduled' },
               { label: 'Completed', value: 'Completed' },
               { label: 'Cancelled', value: 'Cancelled' },
               { label: 'Rescheduled', value: 'Rescheduled' },
+              { label: 'No Show', value: 'NoShow' },
             ]}
           />
         </div>
@@ -196,6 +226,11 @@ export const RecruiterInterviewsPage: React.FC = () => {
           columns={columns}
           data={filteredInterviews}
           isLoading={isLoading}
+          errorMessage={isError ? getErrorMessage(error, 'Failed to load interviews.') : undefined}
+          onRetry={refetch}
+          page={page}
+          totalPages={data?.pagination?.totalPages}
+          onPageChange={setPage}
           keyExtractor={(item) => item.id}
           emptyMessage="No scheduled interviews found."
         />

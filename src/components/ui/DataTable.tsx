@@ -1,5 +1,7 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
+import { AlertCircle, Inbox } from 'lucide-react';
+import { Button } from './Button';
+import { Pagination } from './Pagination';
 
 export interface Column<T> {
   header: string;
@@ -14,6 +16,9 @@ interface DataTableProps<T> {
   data: T[];
   isLoading?: boolean;
   emptyMessage?: string;
+  /** When set, shown instead of the rows. */
+  errorMessage?: string;
+  onRetry?: () => void;
   page?: number;
   totalPages?: number;
   keyExtractor?: (row: T) => string;
@@ -26,6 +31,8 @@ export function DataTable<T>({
   data,
   isLoading = false,
   emptyMessage = 'No records found.',
+  errorMessage,
+  onRetry,
   page = 1,
   totalPages = 1,
   keyExtractor,
@@ -40,6 +47,20 @@ export function DataTable<T>({
             <div key={i} className="h-10 bg-slate-100 rounded-lg animate-pulse" />
           ))}
         </div>
+      </div>
+    );
+  }
+
+  if (errorMessage) {
+    return (
+      <div className="bg-red-50 p-6 rounded-xl border border-red-200 text-center space-y-3" role="alert">
+        <AlertCircle className="w-8 h-8 mx-auto text-red-500" />
+        <p className="text-red-700 text-sm font-semibold">{errorMessage}</p>
+        {onRetry && (
+          <Button variant="secondary" size="sm" onClick={onRetry}>
+            Retry
+          </Button>
+        )}
       </div>
     );
   }
@@ -95,29 +116,8 @@ export function DataTable<T>({
         </table>
       </div>
 
-      {totalPages > 1 && onPageChange && (
-        <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-          <span>
-            Page <strong className="font-semibold text-slate-800">{page}</strong> of{' '}
-            <strong className="font-semibold text-slate-800">{totalPages}</strong>
-          </span>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => onPageChange(page - 1)}
-              disabled={page <= 1}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => onPageChange(page + 1)}
-              disabled={page >= totalPages}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+      {onPageChange && (
+        <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
       )}
     </div>
   );

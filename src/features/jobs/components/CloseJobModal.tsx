@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';
 import { useToast } from '../../../components/ui/ToastContext';
+import { getErrorMessage } from '../../../lib/apiError';
 import { jobsApi } from '../api/jobsApi';
 import { AlertTriangle } from 'lucide-react';
 
@@ -34,8 +35,8 @@ export const CloseJobModal: React.FC<CloseJobModalProps> = ({
       addToast('Job listing closed successfully.', 'success');
       onSuccess();
       onClose();
-    } catch (err: any) {
-      addToast(err.response?.data?.error?.message || 'Failed to close job listing', 'error');
+    } catch (err: unknown) {
+      addToast(getErrorMessage(err, 'Failed to close job listing'), 'error');
     } finally {
       setLoading(false);
     }

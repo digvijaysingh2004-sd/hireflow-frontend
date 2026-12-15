@@ -92,9 +92,7 @@ const responseErrorInterceptor = async (error: AxiosError) => {
     }
 
     try {
-      const response = await axios.post(`${IDENTITY_BASE_URL}/api/v1/auth/refresh`, {
-        refreshToken,
-      });
+      const response = await axios.post(`${IDENTITY_BASE_URL}/api/v1/auth/refresh`, { refreshToken }, { timeout: 60000 });
 
       const { accessToken, refreshToken: newRefreshToken } = response.data;
       authStorage.setAccessToken(accessToken);
@@ -110,8 +108,13 @@ const responseErrorInterceptor = async (error: AxiosError) => {
     } catch (refreshErr) {
       processQueue(refreshErr, null);
       isRefreshing = false;
-      authStorage.clearSession();
-      window.dispatchEvent(new CustomEvent('hireflow:unauthorized'));
+      // Only end the session when the server rejected the token. A timeout or a 5xx
+      // (e.g. the API is waking up) says nothing about it, so the user can just retry.
+      const status = axios.isAxiosError(refreshErr) ? refreshErr.response?.status : undefined;
+      if (status === 400 || status === 401 || status === 403) {
+        authStorage.clearSession();
+        window.dispatchEvent(new CustomEvent('hireflow:unauthorized'));
+      }
       return Promise.reject(refreshErr);
     }
   }

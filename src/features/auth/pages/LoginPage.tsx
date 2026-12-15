@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -8,15 +8,21 @@ import { useAuth } from '../hooks/useAuth';
 
 export const LoginPage: React.FC = () => {
   const { login, isLoading, error, clearError } = useAuth();
+
+  // The error is shared between the auth pages; do not show one left by another page
+  useEffect(() => clearError(), [clearError]);
+
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const from = (location.state as { from?: { pathname?: string } })?.from?.pathname || '/';
+  const fromLocation = (location.state as { from?: { pathname?: string; search?: string } })?.from;
+  const from = `${fromLocation?.pathname || '/'}${fromLocation?.search || ''}`;
 
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm<LoginSchemaType>({
     resolver: zodResolver(loginSchema),
@@ -86,7 +92,18 @@ export const LoginPage: React.FC = () => {
           {(serverError || error) && (
             <div className="rounded-xl bg-red-50 p-4 border border-red-200 text-xs text-red-700 flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-              <div>{serverError || error}</div>
+              <div>
+                {serverError || error}
+                {/not verified/i.test(serverError || error || '') && (
+                  <Link
+                    to="/verify-email"
+                    state={{ email: getValues('email') }}
+                    className="block mt-1 font-bold underline"
+                  >
+                    Verify your email
+                  </Link>
+                )}
+              </div>
             </div>
           )}
 

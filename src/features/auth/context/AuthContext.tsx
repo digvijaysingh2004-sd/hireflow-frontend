@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User } from '../types';
+import { useQueryClient } from '@tanstack/react-query';
 import { authStorage } from '../../../lib/authStorage';
+import { getErrorMessage } from '../../../lib/apiError';
 import { authApi } from '../api';
 import { LoginSchemaType, RegisterSchemaType, VerifyOtpSchemaType } from '../schemas';
 
@@ -18,49 +20,12 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-function extractErrorMessage(err: unknown, defaultMessage: string): string {
-  if (err && typeof err === 'object') {
-    const errorObj = err as {
-      code?: string;
-      message?: string;
-      response?: {
-        data?: {
-          detail?: string;
-          message?: string;
-          errors?: string[] | Record<string, string[]>;
-        };
-      };
-    };
-
-    if (errorObj.response?.data) {
-      const data = errorObj.response.data;
-      if (data.detail) return data.detail;
-      if (data.message) return data.message;
-      if (Array.isArray(data.errors) && data.errors.length > 0) {
-        return data.errors.join(' ');
-      }
-      if (typeof data.errors === 'object' && data.errors !== null) {
-        const flatErrors = Object.values(data.errors).flat();
-        if (flatErrors.length > 0) return flatErrors.join(' ');
-      }
-    }
-
-    if (errorObj.code === 'ECONNABORTED' || errorObj.message?.toLowerCase().includes('timeout')) {
-      return 'Server is waking up or request timed out. Please retry.';
-    }
-
-    if (errorObj.message && errorObj.message !== 'Network Error') {
-      return errorObj.message;
-    }
-  }
-
-  return defaultMessage;
-}
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => authStorage.getUser());
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
+  const queryClient = useQueryClient();
 
   const isAuthenticated = !!user && !!authStorage.getAccessToken();
 
@@ -69,13 +34,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const handleUnauthorized = () => {
       setUser(null);
       authStorage.clearSession();
+      queryClient.clear();
     };
 
     window.addEventListener('hireflow:unauthorized', handleUnauthorized);
     return () => {
       window.removeEventListener('hireflow:unauthorized', handleUnauthorized);
     };
-  }, []);
+  }, [queryClient]);
 
   const clearError = useCallback(() => setError(null), []);
 
@@ -92,9 +58,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         },
         response.user
       );
+      queryClient.clear();
       setUser(response.user);
     } catch (err: unknown) {
-      const message = extractErrorMessage(err, 'Failed to sign in. Please check your credentials.');
+      const message = getErrorMessage(err, 'Failed to sign in. Please check your credentials.');
       setError(message);
       throw new Error(message);
     } finally {
@@ -109,7 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { confirmPassword: _, ...payload } = data;
       await authApi.register(payload);
     } catch (err: unknown) {
-      const message = extractErrorMessage(err, 'Registration failed. Network or server error. Please try again.');
+      const message = getErrorMessage(err, 'Registration failed. Network or server error. Please try again.');
       setError(message);
       throw new Error(message);
     } finally {
@@ -132,7 +99,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return false;
     } catch (err: unknown) {
-      const message = extractErrorMessage(err, 'OTP verification failed. Invalid or expired code.');
+      const message = getErrorMessage(err, 'OTP verification failed. Invalid or expired code.');
       setError(message);
       throw new Error(message);
     } finally {
@@ -148,6 +115,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       authStorage.clearSession();
       setUser(null);
+      // The next user on this browser must not see this user's cached data
+      queryClient.clear();
       setIsLoading(false);
     }
   };

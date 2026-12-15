@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
 import { Briefcase, Inbox, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { getErrorMessage } from '../../../lib/apiError';
 import { useJobsQuery } from '../hooks/useJobsQuery';
 import { JobFilterParams } from '../types';
 import { JobCard } from '../components/JobCard';
 import { JobSearchFilterBar } from '../components/JobSearchFilterBar';
 
 export const JobsPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const [filters, setFilters] = useState<JobFilterParams>({
+    search: searchParams.get('search') || undefined,
     page: 1,
     pageSize: 12,
     status: 'Published',
@@ -38,7 +42,7 @@ export const JobsPage: React.FC = () => {
 
       {isError && (
         <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-sm">
-          Failed to load job listings: {error instanceof Error ? error.message : 'Server error'}
+          {getErrorMessage(error, 'Failed to load job listings. Please try again.')}
         </div>
       )}
 
@@ -56,7 +60,7 @@ export const JobsPage: React.FC = () => {
             </div>
           ))}
         </div>
-      ) : jobs.length === 0 ? (
+      ) : isError ? null : jobs.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-slate-500">
           <Inbox className="w-12 h-12 mx-auto mb-3 text-slate-300" />
           <h3 className="text-lg font-bold text-slate-800 mb-1">No Jobs Found</h3>

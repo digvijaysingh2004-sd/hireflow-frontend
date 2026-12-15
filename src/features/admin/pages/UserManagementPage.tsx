@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { adminApi } from '../api/adminApi';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
@@ -7,6 +7,8 @@ import { Input } from '../../../components/ui/Input';
 import { DataTable, Column } from '../../../components/ui/DataTable';
 import { Modal } from '../../../components/ui/Modal';
 import { useToast } from '../../../components/ui/ToastContext';
+import { getErrorMessage } from '../../../lib/apiError';
+import { useDebouncedValue } from '../../../lib/useDebouncedValue';
 import { Users, Search, Shield, UserCheck, UserX, Check, Trash2, AlertTriangle } from 'lucide-react';
 import { AdminUserItem } from '../types';
 import { UserRole } from '../../auth/types';
@@ -16,27 +18,21 @@ export const UserManagementPage: React.FC = () => {
   const { addToast } = useToast();
   const { user: currentUser } = useAuth();
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [page, setPage] = useState(1);
+  const search = useDebouncedValue(searchTerm.trim());
   const [editingUser, setEditingUser] = useState<AdminUserItem | null>(null);
   const [userToDelete, setUserToDelete] = useState<AdminUserItem | null>(null);
   const [selectedRoles, setSelectedRoles] = useState<UserRole[]>([]);
   const [updating, setUpdating] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const { data, isLoading, refetch } = useQuery({
-    queryKey: ['admin-users'],
-    queryFn: () => adminApi.getUsers(),
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['admin-users', search, page],
+    queryFn: () => adminApi.getUsers({ search: search || undefined, page, pageSize: 20 }),
+    placeholderData: keepPreviousData,
   });
 
   const users = data?.data || [];
-
-  const filteredUsers = users.filter((u) => {
-    if (!searchTerm.trim()) return true;
-    const term = searchTerm.toLowerCase();
-    const emailMatch = u.email?.toLowerCase().includes(term);
-    const firstNameMatch = u.firstName?.toLowerCase().includes(term);
-    const lastNameMatch = u.lastName?.toLowerCase().includes(term);
-    return emailMatch || firstNameMatch || lastNameMatch;
-  });
 
   const handleToggleStatus = async (user: AdminUserItem) => {
     const nextStatus = !user.isActive;
@@ -44,8 +40,8 @@ export const UserManagementPage: React.FC = () => {
       await adminApi.updateUserStatus(user.id, nextStatus);
       addToast(`User ${user.email} is now ${nextStatus ? 'Enabled' : 'Disabled'}`, 'success');
       refetch();
-    } catch (err: any) {
-      addToast(err.response?.data?.message || err.response?.data?.error?.message || 'Failed to update user status', 'error');
+    } catch (err: unknown) {
+      addToast(getErrorMessage(err, 'Failed to update user status'), 'error');
     }
   };
 
@@ -57,8 +53,8 @@ export const UserManagementPage: React.FC = () => {
       addToast(`User ${userToDelete.email} has been permanently deleted`, 'success');
       setUserToDelete(null);
       refetch();
-    } catch (err: any) {
-      addToast(err.response?.data?.message || err.response?.data?.error?.message || 'Failed to delete user', 'error');
+    } catch (err: unknown) {
+      addToast(getErrorMessage(err, 'Failed to delete user'), 'error');
     } finally {
       setDeleting(false);
     }
@@ -79,8 +75,8 @@ export const UserManagementPage: React.FC = () => {
       addToast(`Roles updated for ${editingUser.email}`, 'success');
       refetch();
       setEditingUser(null);
-    } catch (err: any) {
-      addToast(err.response?.data?.error?.message || 'Failed to update roles', 'error');
+    } catch (err: unknown) {
+      addToast(getErrorMessage(err, 'Failed to update roles'), 'error');
     } finally {
       setUpdating(false);
     }
@@ -207,9 +203,12 @@ export const UserManagementPage: React.FC = () => {
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex items-center justify-between">
         <div className="w-full md:w-80">
           <Input
-            placeholder="Search by email..."
+            placeholder="Search by name or email..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setPage(1);
+            }}
             leftIcon={<Search className="w-4 h-4 text-slate-400" />}
           />
         </div>
@@ -219,8 +218,13 @@ export const UserManagementPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
         <DataTable<AdminUserItem>
           columns={columns}
-          data={filteredUsers}
+          data={users}
           isLoading={isLoading}
+          errorMessage={isError ? getErrorMessage(error, 'Failed to load users.') : undefined}
+          onRetry={refetch}
+          page={page}
+          totalPages={data?.pagination?.totalPages}
+          onPageChange={setPage}
           keyExtractor={(item) => item.id}
           emptyMessage="No system users found."
         />

@@ -1,5 +1,3 @@
-import { Job } from '../jobs/types';
-
 export type ApplicationStatus =
   | 'Submitted'
   | 'UnderReview'
@@ -10,7 +8,13 @@ export type ApplicationStatus =
   | 'Rejected'
   | 'Withdrawn';
 
+const FINAL_STATUSES: ApplicationStatus[] = ['Withdrawn', 'Rejected', 'Hired'];
+
+/** The backend does not let anyone move an application out of these states. */
+export const isFinalStatus = (status: ApplicationStatus) => FINAL_STATUSES.includes(status);
+
 export interface ApplicationTimelineItem {
+  id: string;
   fromStatus?: ApplicationStatus | null;
   toStatus: ApplicationStatus;
   changedByUserId?: string;
@@ -21,31 +25,28 @@ export interface ApplicationTimelineItem {
 export interface Application {
   id: string;
   jobId: string;
-  job?: Job;
+  jobTitle: string;
+  companyName: string;
   candidateUserId: string;
-  candidateName?: string;
-  candidateEmail?: string;
+  /** Missing on older applications. */
+  candidateName?: string | null;
+  candidateEmail?: string | null;
   resumeUrl?: string;
   coverNote?: string;
   status: ApplicationStatus;
   appliedAtUtc: string;
   updatedAtUtc?: string;
-  timeline?: ApplicationTimelineItem[];
 }
 
 export interface SubmitApplicationData {
   resumeUrl?: string;
   coverNote?: string;
-  source?: string;
 }
 
 export interface ApplicationFilterParams {
-  jobId?: string;
   status?: ApplicationStatus;
-  search?: string;
   page?: number;
   pageSize?: number;
-  sort?: string;
 }
 
 export interface UpdateApplicationStatusData {

@@ -3,15 +3,20 @@ import { useQuery } from '@tanstack/react-query';
 import { interviewsApi } from '../api/interviewsApi';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
-import { Calendar, Video, Clock, UserCheck, AlertCircle, ExternalLink } from 'lucide-react';
-import { InterviewStatus } from '../types';
+import { Pagination } from '../../../components/ui/Pagination';
+import { getErrorMessage } from '../../../lib/apiError';
+import { safeHttpUrl } from '../../../lib/url';
+import { Calendar, Video, Clock, ExternalLink } from 'lucide-react';
+import { InterviewStatus, isPending } from '../types';
 
 export const CandidateInterviewsPage: React.FC = () => {
   const [filter, setFilter] = useState<'UPCOMING' | 'ALL'>('UPCOMING');
 
+  const [page, setPage] = useState(1);
+
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['my-interviews'],
-    queryFn: () => interviewsApi.getMyInterviews(),
+    queryKey: ['my-interviews', page],
+    queryFn: () => interviewsApi.getMyInterviews({ page, pageSize: 50 }),
   });
 
   const interviews = data?.data || [];
@@ -19,7 +24,7 @@ export const CandidateInterviewsPage: React.FC = () => {
   const now = new Date();
   const displayedInterviews = interviews.filter((item) => {
     if (filter === 'UPCOMING') {
-      return new Date(item.startTimeUtc) >= now || item.status === 'Scheduled';
+      return isPending(item.status) && new Date(item.endsAtUtc) >= now;
     }
     return true;
   });
@@ -84,7 +89,7 @@ export const CandidateInterviewsPage: React.FC = () => {
       ) : isError ? (
         <div className="bg-red-50 p-6 rounded-xl border border-red-200 text-center space-y-3">
           <p className="text-red-700 text-sm font-semibold">
-            {(error as any)?.response?.data?.error?.message || 'Failed to load interviews schedule.'}
+            {getErrorMessage(error, 'Failed to load interviews schedule.')}
           </p>
           <Button variant="secondary" size="sm" onClick={() => refetch()}>
             Retry
@@ -109,8 +114,9 @@ export const CandidateInterviewsPage: React.FC = () => {
       ) : (
         <div className="space-y-4">
           {displayedInterviews.map((interview) => {
-            const startDate = new Date(interview.startTimeUtc);
-            const endDate = new Date(interview.endTimeUtc);
+            const startDate = new Date(interview.startsAtUtc);
+            const endDate = new Date(interview.endsAtUtc);
+            const meetingHref = safeHttpUrl(interview.meetingUrl);
 
             return (
               <div
@@ -120,17 +126,13 @@ export const CandidateInterviewsPage: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-3">
                     <h3 className="font-bold text-slate-900 text-lg">
-                      {interview.title || 'Scheduled Interview'}
+                      {interview.jobTitle}
                     </h3>
                     <Badge variant={getStatusVariant(interview.status)} size="sm">
                       {interview.status}
                     </Badge>
                   </div>
-                  {interview.type && (
-                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
-                      {interview.type}
-                    </span>
-                  )}
+                  <span className="text-xs font-semibold text-slate-500">{interview.companyName}</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
@@ -153,25 +155,13 @@ export const CandidateInterviewsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {interview.interviewerEmails && interview.interviewerEmails.length > 0 && (
-                    <div className="flex items-start gap-2.5">
-                      <UserCheck className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" />
-                      <div>
-                        <span className="text-slate-400 font-medium block">Interviewer(s)</span>
-                        <span className="font-semibold text-slate-800 block truncate">
-                          {interview.interviewerEmails.join(', ')}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {interview.meetingUrl && (
+                  {meetingHref && (
                     <div className="flex items-start gap-2.5 sm:col-span-2 lg:col-span-1">
                       <Video className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
                       <div className="flex-1">
                         <span className="text-slate-400 font-medium block">Meeting Access</span>
                         <a
-                          href={interview.meetingUrl}
+                          href={meetingHref}
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-bold hover:underline mt-0.5"
@@ -194,6 +184,14 @@ export const CandidateInterviewsPage: React.FC = () => {
             );
           })}
         </div>
+      )}
+
+      {!isLoading && !isError && (
+        <Pagination
+          page={page}
+          totalPages={data?.pagination?.totalPages ?? 1}
+          onPageChange={setPage}
+        />
       )}
     </div>
   );

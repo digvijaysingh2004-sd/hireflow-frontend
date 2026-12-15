@@ -71,11 +71,13 @@ export const applicationsApi = {
     return response.data.data || response.data;
   },
 
-  async getJobApplications(
-    jobId: string,
+  /** Applications for one job, or for all jobs when no job is given (hiring staff only). */
+  async getStaffApplications(
+    jobId?: string,
     params?: ApplicationFilterParams
   ): Promise<ApiEnvelope<Application[]>> {
-    const response = await hiringClient.get(`/api/v1/jobs/${jobId}/applications`, { params });
+    const url = jobId ? `/api/v1/jobs/${jobId}/applications` : '/api/v1/applications';
+    const response = await hiringClient.get(url, { params });
     if (response.data?.items && Array.isArray(response.data.items)) {
       return {
         data: response.data.items,

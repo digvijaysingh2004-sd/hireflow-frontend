@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Briefcase, ArrowRight, Github } from 'lucide-react';
+import { Briefcase } from 'lucide-react';
 import { useAuth } from '../features/auth/hooks/useAuth';
 
 export const PublicLayout: React.FC = () => {

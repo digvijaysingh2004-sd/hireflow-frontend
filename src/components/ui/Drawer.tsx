@@ -7,9 +7,10 @@ interface DrawerProps {
   title?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  size?: 'md' | 'lg';
 }
 
-export const Drawer: React.FC<DrawerProps> = ({ isOpen, onClose, title, children, footer }) => {
+export const Drawer: React.FC<DrawerProps> = ({ isOpen, onClose, title, children, footer, size = 'md' }) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -34,7 +35,7 @@ export const Drawer: React.FC<DrawerProps> = ({ isOpen, onClose, title, children
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col">
+        <div className={`w-screen ${size === 'lg' ? 'max-w-2xl' : 'max-w-md'} bg-white shadow-2xl border-l border-slate-200 flex flex-col`}>
           <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             {title && <h3 className="text-lg font-bold text-slate-900">{title}</h3>}
             <button

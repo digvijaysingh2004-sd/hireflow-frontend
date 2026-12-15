@@ -1,17 +1,19 @@
 export type InterviewStatus = 'Scheduled' | 'Rescheduled' | 'Cancelled' | 'Completed' | 'NoShow';
-export type InterviewType = 'Technical' | 'Behavioral' | 'HR' | 'SystemDesign' | 'Final';
+
+/** Interviews that are still going to take place. */
+export const isPending = (status: InterviewStatus) =>
+  status === 'Scheduled' || status === 'Rescheduled';
 
 export interface Interview {
   id: string;
   applicationId: string;
-  candidateName?: string;
-  jobTitle?: string;
+  candidateUserId: string;
+  jobTitle: string;
+  companyName: string;
+  scheduledByUserId: string;
   startsAtUtc: string;
   endsAtUtc: string;
-  timezone?: string;
   meetingUrl?: string;
-  interviewType?: InterviewType;
-  panelistUserIds?: string[];
   notes?: string;
   status: InterviewStatus;
   createdAtUtc: string;
@@ -20,17 +22,12 @@ export interface Interview {
 export interface ScheduleInterviewData {
   startsAtUtc: string;
   endsAtUtc: string;
-  timezone?: string;
   meetingUrl?: string;
-  interviewType?: InterviewType;
-  panelistUserIds?: string[];
   notes?: string;
 }
 
 export interface InterviewFilterParams {
   status?: InterviewStatus;
-  fromUtc?: string;
-  toUtc?: string;
   page?: number;
   pageSize?: number;
 }

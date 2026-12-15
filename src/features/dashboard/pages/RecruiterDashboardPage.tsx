@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { dashboardApi } from '../api/dashboardApi';
 import { Button } from '../../../components/ui/Button';
+import { getErrorMessage } from '../../../lib/apiError';
 import {
   Activity,
   Briefcase,
@@ -16,7 +17,7 @@ import {
 } from 'lucide-react';
 
 export const RecruiterDashboardPage: React.FC = () => {
-  const { data: summary, isLoading, isError, refetch } = useQuery({
+  const { data: summary, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['dashboard-summary'],
     queryFn: () => dashboardApi.getDashboardSummary(),
   });
@@ -38,12 +39,26 @@ export const RecruiterDashboardPage: React.FC = () => {
 
         <div className="flex items-center gap-3">
           <Link to="/recruiter/jobs">
-            <Button variant="primary" icon={<PlusCircle className="w-4 h-4" />}>
+            <Button variant="primary" leftIcon={<PlusCircle className="w-4 h-4" />}>
               Post New Job
             </Button>
           </Link>
         </div>
       </div>
+
+      {isError && (
+        <div
+          className="bg-red-50 p-4 rounded-xl border border-red-200 flex items-center justify-between gap-3"
+          role="alert"
+        >
+          <p className="text-red-700 text-sm font-semibold">
+            {getErrorMessage(error, 'Failed to load dashboard metrics.')}
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => refetch()}>
+            Retry
+          </Button>
+        </div>
+      )}
 
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -56,7 +71,7 @@ export const RecruiterDashboardPage: React.FC = () => {
             </div>
           </div>
           <div className="text-3xl font-extrabold text-slate-900">
-            {isLoading ? '...' : summary?.activeJobsCount ?? 0}
+            {isLoading ? '...' : summary?.activeJobs ?? '–'}
           </div>
           <div className="text-xs text-slate-500 flex items-center gap-1">
             <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
@@ -73,7 +88,7 @@ export const RecruiterDashboardPage: React.FC = () => {
             </div>
           </div>
           <div className="text-3xl font-extrabold text-slate-900">
-            {isLoading ? '...' : summary?.totalApplicationsCount ?? 0}
+            {isLoading ? '...' : summary?.newApplications ?? '–'}
           </div>
           <div className="text-xs text-slate-500 flex items-center gap-1">
             <FileText className="w-3.5 h-3.5 text-sky-500" />
@@ -90,7 +105,7 @@ export const RecruiterDashboardPage: React.FC = () => {
             </div>
           </div>
           <div className="text-3xl font-extrabold text-slate-900">
-            {isLoading ? '...' : summary?.scheduledInterviewsCount ?? 0}
+            {isLoading ? '...' : summary?.scheduledInterviews ?? '–'}
           </div>
           <div className="text-xs text-slate-500 flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5 text-purple-500" />
@@ -107,11 +122,11 @@ export const RecruiterDashboardPage: React.FC = () => {
             </div>
           </div>
           <div className="text-3xl font-extrabold text-slate-900">
-            {isLoading ? '...' : summary?.hiredCount ?? 0}
+            {isLoading ? '...' : summary?.hiredCandidates ?? '–'}
           </div>
           <div className="text-xs text-slate-500 flex items-center gap-1">
             <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Offers extended & accepted</span>
+            <span>Applications marked as hired</span>
           </div>
         </div>
       </div>

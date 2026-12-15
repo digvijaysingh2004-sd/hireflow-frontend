@@ -1,6 +1,7 @@
 export interface DashboardSummary {
   activeJobs: number;
   newApplications: number;
+  pendingReviews: number;
   shortlistedApplications: number;
   scheduledInterviews: number;
   offersMade: number;
@@ -10,11 +11,10 @@ export interface DashboardSummary {
 
 export interface AuditLog {
   id: string;
-  actorUserId: string;
-  actorEmail?: string;
+  actorUserId?: string;
   action: string;
   entityType: string;
-  entityId: string;
+  entityId?: string;
   oldValuesJson?: string;
   newValuesJson?: string;
   correlationId?: string;
@@ -25,9 +25,6 @@ export interface AuditLog {
 export interface AuditLogFilterParams {
   entityType?: string;
   action?: string;
-  actorUserId?: string;
-  fromUtc?: string;
-  toUtc?: string;
   page?: number;
   pageSize?: number;
 }

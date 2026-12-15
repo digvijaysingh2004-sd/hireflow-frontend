@@ -1,34 +1,35 @@
 import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Drawer } from '../../../components/ui/Drawer';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { Select } from '../../../components/ui/Select';
 import { useToast } from '../../../components/ui/ToastContext';
+import { getErrorMessage } from '../../../lib/apiError';
+import { safeHttpUrl } from '../../../lib/url';
+import { useCandidates } from '../../auth/hooks/useUserProfiles';
 import { applicationsApi } from '../api/applicationsApi';
-import { Application, ApplicationStatus } from '../types';
+import { Application, ApplicationStatus, isFinalStatus } from '../types';
 import { ScheduleInterviewModal } from './ScheduleInterviewModal';
 import {
   User,
-  Mail,
   FileText,
   Calendar,
   Briefcase,
-  CheckCircle2,
-  Clock,
   ExternalLink,
 } from 'lucide-react';
 
 interface ApplicantScreeningDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  application: Application | null;
+  application: Application;
   onSuccess: () => void;
 }
 
 export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> = ({
   isOpen,
   onClose,
-  application,
+  application: selectedApplication,
   onSuccess,
 }) => {
   const { addToast } = useToast();
@@ -37,7 +38,16 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
   const [updating, setUpdating] = useState(false);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
 
-  if (!application) return null;
+  // Keeps the drawer current after a status change or a scheduled interview
+  const { data: application = selectedApplication } = useQuery({
+    queryKey: ['application', selectedApplication.id],
+    queryFn: () => applicationsApi.getApplicationById(selectedApplication.id),
+    placeholderData: selectedApplication,
+  });
+
+  const candidate = useCandidates([application])(application);
+  const resumeHref = safeHttpUrl(application.resumeUrl);
+  const isFinal = isFinalStatus(application.status);
 
   const handleStatusChange = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,35 +57,16 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
     try {
       await applicationsApi.updateApplicationStatus(application.id, {
         status: newStatus,
-        note: statusNote.trim() || undefined,
+        comment: statusNote.trim() || undefined,
       });
       addToast(`Application status updated to ${newStatus}`, 'success');
       onSuccess();
       setStatusNote('');
       setNewStatus('');
-    } catch (err: any) {
-      addToast(err.response?.data?.error?.message || 'Failed to update application status', 'error');
+    } catch (err: unknown) {
+      addToast(getErrorMessage(err, 'Failed to update application status'), 'error');
     } finally {
       setUpdating(false);
-    }
-  };
-
-  const getStatusVariant = (status: ApplicationStatus) => {
-    switch (status) {
-      case 'Submitted':
-        return 'info';
-      case 'UnderReview':
-        return 'warning';
-      case 'Shortlisted':
-      case 'InterviewScheduled':
-        return 'primary';
-      case 'Offered':
-        return 'success';
-      case 'Rejected':
-      case 'Withdrawn':
-        return 'danger';
-      default:
-        return 'default';
     }
   };
 
@@ -94,10 +85,13 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
               <div className="flex items-center gap-2">
                 <User className="w-5 h-5 text-indigo-600" />
                 <span className="font-bold text-slate-900 text-base">
-                  {application.candidateEmail || 'Candidate'}
+                  {candidate.name}
+                  {candidate.email && candidate.email !== candidate.name && (
+                    <span className="block text-xs font-normal text-slate-500">{candidate.email}</span>
+                  )}
                 </span>
               </div>
-              <Badge variant={getStatusVariant(application.status)} size="md">
+              <Badge status={application.status} size="md">
                 {application.status}
               </Badge>
             </div>
@@ -109,7 +103,7 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
               </div>
               <div className="flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-slate-400" />
-                <span>Applied: {application.createdAt ? new Date(application.createdAt).toLocaleDateString() : 'N/A'}</span>
+                <span>Applied: {new Date(application.appliedAtUtc).toLocaleDateString()}</span>
               </div>
             </div>
           </div>
@@ -125,9 +119,9 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
                   <FileText className="w-4 h-4 text-indigo-600" />
                   <span className="text-sm font-semibold text-slate-800">Resume / CV</span>
                 </div>
-                {application.resumeUrl ? (
+                {resumeHref ? (
                   <a
-                    href={application.resumeUrl}
+                    href={resumeHref}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:underline"
@@ -140,11 +134,11 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
                 )}
               </div>
 
-              {application.coverLetter && (
+              {application.coverNote && (
                 <div className="pt-2 border-t border-slate-100">
-                  <span className="text-xs font-semibold text-slate-500 block mb-1">Cover Letter</span>
+                  <span className="text-xs font-semibold text-slate-500 block mb-1">Cover Note</span>
                   <div className="p-3 bg-slate-50 rounded-lg text-xs text-slate-700 max-h-40 overflow-y-auto leading-relaxed">
-                    {application.coverLetter}
+                    {application.coverNote}
                   </div>
                 </div>
               )}
@@ -162,7 +156,8 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
             <Button
               variant="primary"
               size="sm"
-              icon={<Calendar className="w-3.5 h-3.5" />}
+              leftIcon={<Calendar className="w-3.5 h-3.5" />}
+              disabled={isFinal}
               onClick={() => setIsScheduleModalOpen(true)}
             >
               Schedule
@@ -175,9 +170,16 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
               Transition Status
             </h4>
 
+            {isFinal && (
+              <p className="text-xs text-slate-500">
+                This application is {application.status.toLowerCase()} and can no longer be changed.
+              </p>
+            )}
+
             <Select
               label="Select Next Stage"
               value={newStatus}
+              disabled={isFinal}
               onChange={(e) => setNewStatus(e.target.value as ApplicationStatus)}
               options={[
                 { label: '-- Select Status --', value: '' },
@@ -185,17 +187,19 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
                 { label: 'Shortlisted', value: 'Shortlisted' },
                 { label: 'Interview Scheduled', value: 'InterviewScheduled' },
                 { label: 'Offered', value: 'Offered' },
+                { label: 'Hired', value: 'Hired' },
                 { label: 'Rejected', value: 'Rejected' },
               ]}
             />
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-                Internal Review Note
+                Note (the candidate can see this)
               </label>
               <textarea
                 rows={3}
-                placeholder="Reason for status change, feedback, or interview observations..."
+                maxLength={500}
+                placeholder="Reason for status change, or feedback for the candidate..."
                 value={statusNote}
                 onChange={(e) => setStatusNote(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900"
@@ -207,7 +211,7 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
               variant="primary"
               className="w-full"
               isLoading={updating}
-              disabled={!newStatus}
+              disabled={!newStatus || isFinal}
             >
               Update Stage Status
             </Button>
@@ -220,10 +224,8 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
           isOpen={isScheduleModalOpen}
           onClose={() => setIsScheduleModalOpen(false)}
           applicationId={application.id}
-          candidateEmail={application.candidateEmail}
-          onSuccess={() => {
-            onSuccess();
-          }}
+          candidateLabel={candidate.name}
+          onSuccess={onSuccess}
         />
       )}
     </>

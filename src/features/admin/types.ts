@@ -17,7 +17,7 @@ export interface AdminUserItem {
 export interface AdminUserFilterParams {
   search?: string;
   role?: UserRole;
-  status?: 'Active' | 'Inactive';
+  isActive?: boolean;
   page?: number;
   pageSize?: number;
 }

@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   MapPin,
   Briefcase,
-  IndianRupee,
+  Banknote,
   Building2,
   Calendar,
   ArrowLeft,
@@ -11,6 +11,10 @@ import {
   Send,
   AlertCircle,
 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { getErrorMessage } from '../../../lib/apiError';
+import { safeHttpUrl } from '../../../lib/url';
+import { formatSalaryRange } from '../salary';
 import { useJobDetailQuery } from '../hooks/useJobsQuery';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { Badge } from '../../../components/ui/Badge';
@@ -24,6 +28,7 @@ export const JobDetailPage: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
   const { showToast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: job, isLoading, isError, error } = useJobDetailQuery(id);
 
@@ -32,11 +37,6 @@ export const JobDetailPage: React.FC = () => {
   const [resumeUrl, setResumeUrl] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
-
-  const formatSalary = (amount?: number) => {
-    if (!amount) return null;
-    return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(amount);
-  };
 
   const handleApplyClick = () => {
     if (!isAuthenticated) {
@@ -49,23 +49,28 @@ export const JobDetailPage: React.FC = () => {
   const handleApplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!id) return;
+
+    const resume = resumeUrl.trim();
+    if (resume && !safeHttpUrl(resume)) {
+      showToast('error', 'Resume link must start with http:// or https://');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await applicationsApi.submitApplication(id, {
-        coverNote,
-        resumeUrl: resumeUrl || 'https://storage.example.com/resumes/default-resume.pdf',
+        coverNote: coverNote.trim() || undefined,
+        resumeUrl: resume || undefined,
       });
       setSubmitSuccess(true);
+      queryClient.invalidateQueries();
       showToast('success', 'Application submitted successfully!');
       setTimeout(() => {
         setIsApplyModalOpen(false);
         navigate('/candidate/applications');
       }, 1500);
     } catch (err: unknown) {
-      showToast(
-        'error',
-        err instanceof Error ? err.message : 'Failed to submit application. You may have already applied.'
-      );
+      showToast('error', getErrorMessage(err, 'Failed to submit application. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -87,7 +92,7 @@ export const JobDetailPage: React.FC = () => {
         <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
         <h2 className="text-xl font-bold text-slate-900 mb-2">Job Not Found</h2>
         <p className="text-slate-600 text-sm mb-4">
-          {error instanceof Error ? error.message : 'The requested job posting is unavailable.'}
+          {getErrorMessage(error, 'The requested job posting is unavailable.')}
         </p>
         <Link to="/jobs">
           <Button variant="outline" leftIcon={<ArrowLeft className="w-4 h-4" />}>
@@ -97,6 +102,14 @@ export const JobDetailPage: React.FC = () => {
       </div>
     );
   }
+
+  const salary = formatSalaryRange(job);
+  const isOpen =
+    job.status === 'Published' &&
+    (!job.closingAtUtc || new Date(job.closingAtUtc) > new Date());
+  // The API only accepts applications from these roles
+  const roleCanApply =
+    !isAuthenticated || !!user?.roles?.some((r) => r === 'Candidate' || r === 'Admin');
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -112,7 +125,7 @@ export const JobDetailPage: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 text-indigo-600 font-semibold text-sm mb-1">
               <Building2 className="w-4 h-4" />
-              {job.company?.name || 'HireFlow Client Partner'}
+              {job.companyName || 'Company not specified'}
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               {job.title}
@@ -128,10 +141,10 @@ export const JobDetailPage: React.FC = () => {
                 <Briefcase className="w-4 h-4 text-slate-400" />
                 {job.employmentType} {job.workMode ? `(${job.workMode})` : ''}
               </span>
-              {(job.salaryMin || job.salaryMax) && (
+              {salary && (
                 <span className="flex items-center gap-1 text-emerald-700 font-bold">
-                  <IndianRupee className="w-4 h-4" />
-                  {job.salaryMin ? formatSalary(job.salaryMin) : '0'} - {job.salaryMax ? formatSalary(job.salaryMax) : 'Open'}
+                  <Banknote className="w-4 h-4" />
+                  {salary}
                 </span>
               )}
             </div>
@@ -139,13 +152,18 @@ export const JobDetailPage: React.FC = () => {
 
           <div className="flex sm:flex-col items-center sm:items-end justify-between gap-3">
             <Badge status={job.status} />
-            <Button
-              onClick={handleApplyClick}
-              size="lg"
-              leftIcon={<Send className="w-4 h-4" />}
-            >
-              Apply Now
-            </Button>
+            {isOpen && roleCanApply && (
+              <Button
+                onClick={handleApplyClick}
+                size="lg"
+                leftIcon={<Send className="w-4 h-4" />}
+              >
+                Apply Now
+              </Button>
+            )}
+            {!isOpen && (
+              <span className="text-xs font-semibold text-slate-500">Not accepting applications</span>
+            )}
           </div>
         </div>
 
@@ -169,12 +187,23 @@ export const JobDetailPage: React.FC = () => {
 
         <div>
           <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-            Job Description & Requirements
+            Job Description
           </h3>
           <div className="prose prose-slate max-w-none text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 p-6 rounded-xl border border-slate-100">
             {job.description}
           </div>
         </div>
+
+        {job.requirements && (
+          <div>
+            <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+              Requirements & Qualifications
+            </h3>
+            <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 p-6 rounded-xl border border-slate-100">
+              {job.requirements}
+            </div>
+          </div>
+        )}
 
         <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
           <span className="flex items-center gap-1">
@@ -212,10 +241,11 @@ export const JobDetailPage: React.FC = () => {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Resume URL / Document Link
+                Resume Link (optional)
               </label>
               <input
                 type="url"
+                maxLength={500}
                 value={resumeUrl}
                 onChange={(e) => setResumeUrl(e.target.value)}
                 placeholder="https://storage.example.com/resumes/my-resume.pdf"
@@ -229,6 +259,7 @@ export const JobDetailPage: React.FC = () => {
               </label>
               <textarea
                 rows={4}
+                maxLength={2000}
                 value={coverNote}
                 onChange={(e) => setCoverNote(e.target.value)}
                 placeholder="Briefly state why you're a great fit for this position..."

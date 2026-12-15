@@ -6,11 +6,16 @@ import { KeyRound, Mail, AlertCircle, CheckCircle2, RefreshCw, ArrowRight } from
 import { verifyOtpSchema, VerifyOtpSchemaType } from '../schemas';
 import { useAuth } from '../hooks/useAuth';
 import { authApi } from '../api';
+import { getErrorMessage } from '../../../lib/apiError';
 
 export const VerifyOtpPage: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { verifyOtp, isLoading, error, clearError } = useAuth();
+
+  // The error is shared between the auth pages; do not show one left by another page
+  useEffect(() => clearError(), [clearError]);
+
 
   const prefilledEmail = (location.state as { email?: string })?.email || '';
 
@@ -22,6 +27,8 @@ export const VerifyOtpPage: React.FC = () => {
     register,
     handleSubmit,
     setValue,
+    getValues,
+    trigger,
     formState: { errors },
   } = useForm<VerifyOtpSchemaType>({
     resolver: zodResolver(verifyOtpSchema),
@@ -59,15 +66,16 @@ export const VerifyOtpPage: React.FC = () => {
     }
   };
 
-  const handleResend = async (email: string) => {
-    if (!email || resendCooldown > 0) return;
+  const handleResend = async () => {
+    if (resendCooldown > 0 || !(await trigger('email'))) return;
+    const email = getValues('email');
     setResendMessage(null);
     try {
       await authApi.resendOtp(email);
       setResendMessage('A new 6-digit OTP code has been sent to your email.');
       setResendCooldown(30);
     } catch (err: unknown) {
-      setResendMessage(err instanceof Error ? err.message : 'Failed to resend OTP code.');
+      setResendMessage(getErrorMessage(err, 'Failed to resend OTP code.'));
     }
   };
 
@@ -156,7 +164,7 @@ export const VerifyOtpPage: React.FC = () => {
           <div className="mt-6 pt-6 border-t border-slate-100 text-center">
             <button
               type="button"
-              onClick={() => handleResend(prefilledEmail)}
+              onClick={handleResend}
               disabled={resendCooldown > 0}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-500 disabled:text-slate-400 cursor-pointer"
             >

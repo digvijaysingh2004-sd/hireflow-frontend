@@ -20,7 +20,7 @@ export const JobSearchFilterBar: React.FC<JobSearchFilterBarProps> = ({
   // Debounce search term changes
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (searchTerm !== filters.search || locationTerm !== filters.location) {
+      if (searchTerm !== (filters.search || '') || locationTerm !== (filters.location || '')) {
         onFilterChange({
           ...filters,
           search: searchTerm || undefined,
@@ -36,7 +36,12 @@ export const JobSearchFilterBar: React.FC<JobSearchFilterBarProps> = ({
   const handleReset = () => {
     setSearchTerm('');
     setLocationTerm('');
-    onFilterChange({ page: 1, pageSize: 20 });
+    onFilterChange({
+      page: 1,
+      pageSize: filters.pageSize,
+      status: filters.status,
+      sort: '-publishedAt',
+    });
   };
 
   return (
@@ -44,7 +49,7 @@ export const JobSearchFilterBar: React.FC<JobSearchFilterBarProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
         <div className="md:col-span-5">
           <Input
-            placeholder="Search job title, skills, or keywords..."
+            placeholder="Search job title or description..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             leftIcon={<Search className="w-4 h-4" />}

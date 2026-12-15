@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { jobsApi } from '../api/jobsApi';
 import { Badge } from '../../../components/ui/Badge';
@@ -8,6 +8,8 @@ import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { DataTable, Column } from '../../../components/ui/DataTable';
 import { useToast } from '../../../components/ui/ToastContext';
+import { getErrorMessage } from '../../../lib/apiError';
+import { useDebouncedValue } from '../../../lib/useDebouncedValue';
 import { CreateJobModal } from '../components/CreateJobModal';
 import { CloseJobModal } from '../components/CloseJobModal';
 import {
@@ -15,8 +17,6 @@ import {
   Plus,
   Search,
   Users,
-  Eye,
-  CheckCircle,
   XCircle,
   Trash2,
   Lock,
@@ -24,34 +24,44 @@ import {
 } from 'lucide-react';
 import { Job, JobStatus } from '../types';
 
+const ApplicantCount: React.FC<{ jobId: string }> = ({ jobId }) => {
+  const { data } = useQuery({
+    queryKey: ['job-statistics', jobId],
+    queryFn: () => jobsApi.getJobStatistics(jobId),
+  });
+  return (
+    <span className="font-semibold text-slate-800 text-sm">{data?.totalApplications ?? '–'}</span>
+  );
+};
+
 export const RecruiterJobsPage: React.FC = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { addToast } = useToast();
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [page, setPage] = useState(1);
+  const search = useDebouncedValue(searchTerm.trim());
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [closeJobId, setCloseJobId] = useState<string | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['recruiter-jobs', statusFilter],
+    queryKey: ['recruiter-jobs', statusFilter, search, page],
     queryFn: () =>
-      jobsApi.getJobs(statusFilter !== 'ALL' ? { status: statusFilter as JobStatus } : undefined),
+      jobsApi.getJobs({
+        status: statusFilter !== 'ALL' ? (statusFilter as JobStatus) : undefined,
+        search: search || undefined,
+        page,
+        pageSize: 10,
+      }),
+    placeholderData: keepPreviousData,
   });
 
   const jobs = data?.data || [];
 
-  const filteredJobs = jobs.filter((job) => {
-    if (!searchTerm.trim()) return true;
-    const title = job.title?.toLowerCase() || '';
-    const dept = job.department?.toLowerCase() || '';
-    const loc = job.location?.toLowerCase() || '';
-    return (
-      title.includes(searchTerm.toLowerCase()) ||
-      dept.includes(searchTerm.toLowerCase()) ||
-      loc.includes(searchTerm.toLowerCase())
-    );
-  });
+  // Job changes also affect the public listings, job details and dashboard totals
+  const refreshData = () => queryClient.invalidateQueries();
 
   const handleTogglePublish = async (job: Job) => {
     const nextStatus = job.status !== 'Published';
@@ -61,9 +71,9 @@ export const RecruiterJobsPage: React.FC = () => {
         nextStatus ? `Job "${job.title}" published!` : `Job "${job.title}" reverted to draft.`,
         'success'
       );
-      refetch();
-    } catch (err: any) {
-      addToast(err.response?.data?.error?.message || 'Failed to update publish status', 'error');
+      refreshData();
+    } catch (err: unknown) {
+      addToast(getErrorMessage(err, 'Failed to update publish status'), 'error');
     }
   };
 
@@ -72,9 +82,9 @@ export const RecruiterJobsPage: React.FC = () => {
     try {
       await jobsApi.deleteJob(jobId);
       addToast('Job posting deleted successfully', 'success');
-      refetch();
-    } catch (err: any) {
-      addToast(err.response?.data?.error?.message || 'Failed to delete job', 'error');
+      refreshData();
+    } catch (err: unknown) {
+      addToast(getErrorMessage(err, 'Failed to delete job'), 'error');
     }
   };
 
@@ -90,11 +100,7 @@ export const RecruiterJobsPage: React.FC = () => {
             {job.title}
           </Link>
           <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
-            <span>{job.department}</span>
-            <span>•</span>
-            <span>{job.location}</span>
-            <span>•</span>
-            <span>{job.workMode}</span>
+            {[job.department, job.location, job.workMode].filter(Boolean).join(' • ')}
           </div>
         </div>
       ),
@@ -119,14 +125,14 @@ export const RecruiterJobsPage: React.FC = () => {
     {
       header: 'Applicants',
       accessor: (job) => (
-        <span className="font-semibold text-slate-800 text-sm">{job.applicantCount ?? 0}</span>
+        <ApplicantCount jobId={job.id} />
       ),
     },
     {
       header: 'Created Date',
       accessor: (job) => (
         <span className="text-xs text-slate-500">
-          {job.createdAt ? new Date(job.createdAt).toLocaleDateString() : 'N/A'}
+          {new Date(job.createdAtUtc).toLocaleDateString()}
         </span>
       ),
     },
@@ -137,7 +143,7 @@ export const RecruiterJobsPage: React.FC = () => {
           <Button
             variant="ghost"
             size="sm"
-            icon={<Users className="w-3.5 h-3.5" />}
+            leftIcon={<Users className="w-3.5 h-3.5" />}
             title="View Job Applications"
             onClick={() => navigate(`/recruiter/applications?jobId=${job.id}`)}
           >
@@ -148,7 +154,7 @@ export const RecruiterJobsPage: React.FC = () => {
             <Button
               variant="ghost"
               size="sm"
-              icon={job.status === 'Published' ? <Lock className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
+              leftIcon={job.status === 'Published' ? <Lock className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
               title={job.status === 'Published' ? 'Unpublish Job' : 'Publish Job'}
               onClick={() => handleTogglePublish(job)}
             >
@@ -161,7 +167,7 @@ export const RecruiterJobsPage: React.FC = () => {
               variant="ghost"
               size="sm"
               className="text-amber-600 hover:bg-amber-50"
-              icon={<XCircle className="w-3.5 h-3.5" />}
+              leftIcon={<XCircle className="w-3.5 h-3.5" />}
               title="Close Job Listing"
               onClick={() => setCloseJobId(job.id)}
             >
@@ -173,8 +179,9 @@ export const RecruiterJobsPage: React.FC = () => {
             variant="ghost"
             size="sm"
             className="text-red-600 hover:bg-red-50"
-            icon={<Trash2 className="w-3.5 h-3.5" />}
+            leftIcon={<Trash2 className="w-3.5 h-3.5" />}
             title="Delete Job"
+            aria-label={`Delete ${job.title}`}
             onClick={() => handleDeleteJob(job.id)}
           />
         </div>
@@ -197,7 +204,7 @@ export const RecruiterJobsPage: React.FC = () => {
 
         <Button
           variant="primary"
-          icon={<Plus className="w-4 h-4" />}
+          leftIcon={<Plus className="w-4 h-4" />}
           onClick={() => setIsCreateModalOpen(true)}
         >
           Post New Job Opening
@@ -208,9 +215,12 @@ export const RecruiterJobsPage: React.FC = () => {
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-col md:flex-row items-center gap-4 justify-between">
         <div className="w-full md:w-80">
           <Input
-            placeholder="Search by job title, dept, location..."
+            placeholder="Search by title, description, location..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setPage(1);
+            }}
             leftIcon={<Search className="w-4 h-4 text-slate-400" />}
           />
         </div>
@@ -218,7 +228,10 @@ export const RecruiterJobsPage: React.FC = () => {
         <div className="w-full md:w-56">
           <Select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
             options={[
               { label: 'All Job Statuses', value: 'ALL' },
               { label: 'Published', value: 'Published' },
@@ -233,8 +246,13 @@ export const RecruiterJobsPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
         <DataTable
           columns={columns}
-          data={filteredJobs}
+          data={jobs}
           isLoading={isLoading}
+          errorMessage={isError ? getErrorMessage(error, 'Failed to load jobs.') : undefined}
+          onRetry={refetch}
+          page={page}
+          totalPages={data?.pagination?.totalPages}
+          onPageChange={setPage}
           keyExtractor={(item) => item.id}
           emptyMessage="No job listings found matching your criteria."
         />
@@ -244,7 +262,7 @@ export const RecruiterJobsPage: React.FC = () => {
         <CreateJobModal
           isOpen={isCreateModalOpen}
           onClose={() => setIsCreateModalOpen(false)}
-          onSuccess={() => refetch()}
+          onSuccess={refreshData}
         />
       )}
 
@@ -253,7 +271,7 @@ export const RecruiterJobsPage: React.FC = () => {
           isOpen={!!closeJobId}
           onClose={() => setCloseJobId(null)}
           jobId={closeJobId}
-          onSuccess={() => refetch()}
+          onSuccess={refreshData}
         />
       )}
     </div>

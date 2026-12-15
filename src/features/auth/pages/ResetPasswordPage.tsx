@@ -5,6 +5,7 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { Lock, Mail, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 import { resetPasswordSchema, ResetPasswordSchemaType } from '../schemas';
 import { authApi } from '../api';
+import { getErrorMessage } from '../../../lib/apiError';
 
 export const ResetPasswordPage: React.FC = () => {
   const location = useLocation();
@@ -46,7 +47,7 @@ export const ResetPasswordPage: React.FC = () => {
       setTimeout(() => navigate('/login'), 2500);
     } catch (err: unknown) {
       setServerError(
-        err instanceof Error ? err.message : 'Failed to reset password. Check your OTP and try again.'
+        getErrorMessage(err, 'Failed to reset password. Check your OTP and try again.')
       );
     } finally {
       setIsLoading(false);

@@ -88,7 +88,7 @@ export const interviewsApi = {
 
   async updateInterview(
     interviewId: string,
-    data: Partial<ScheduleInterviewData>
+    data: ScheduleInterviewData
   ): Promise<Interview> {
     const response = await hiringClient.patch(`/api/v1/interviews/${interviewId}`, data);
     return response.data.data || response.data;

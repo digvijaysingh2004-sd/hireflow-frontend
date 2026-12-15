@@ -30,6 +30,8 @@ describe('authStorage', () => {
       id: 'usr-1',
       email: 'recruiter@hireflow.io',
       roles: ['Recruiter' as const],
+      firstName: 'Test',
+      lastName: 'User',
       isEmailVerified: true,
     };
 

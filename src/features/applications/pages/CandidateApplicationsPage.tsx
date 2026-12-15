@@ -1,55 +1,42 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { applicationsApi } from '../api/applicationsApi';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
+import { Pagination } from '../../../components/ui/Pagination';
+import { getErrorMessage } from '../../../lib/apiError';
 import { Select } from '../../../components/ui/Select';
 import { WithdrawApplicationModal } from '../components/WithdrawApplicationModal';
-import { FileText, Eye, Ban, Search, Calendar, Briefcase, ChevronRight } from 'lucide-react';
-import { ApplicationStatus } from '../types';
+import { FileText, Eye, Ban, Search, Calendar, Briefcase } from 'lucide-react';
+import { ApplicationStatus, isFinalStatus } from '../types';
 
 export const CandidateApplicationsPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [page, setPage] = useState(1);
+  const queryClient = useQueryClient();
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['my-applications', statusFilter],
+    queryKey: ['my-applications', statusFilter, page],
     queryFn: () =>
-      applicationsApi.getMyApplications(
-        statusFilter !== 'ALL' ? { status: statusFilter as ApplicationStatus } : undefined
-      ),
+      applicationsApi.getMyApplications({
+        status: statusFilter !== 'ALL' ? (statusFilter as ApplicationStatus) : undefined,
+        page,
+        pageSize: 20,
+      }),
   });
 
   const applications = data?.data || [];
 
   const filteredApplications = applications.filter((app) => {
     if (!searchTerm.trim()) return true;
-    const title = app.jobTitle?.toLowerCase() || '';
-    const dept = app.department?.toLowerCase() || '';
-    return title.includes(searchTerm.toLowerCase()) || dept.includes(searchTerm.toLowerCase());
+    const title = app.jobTitle.toLowerCase();
+    const company = app.companyName.toLowerCase();
+    return title.includes(searchTerm.toLowerCase()) || company.includes(searchTerm.toLowerCase());
   });
-
-  const getStatusVariant = (status: ApplicationStatus) => {
-    switch (status) {
-      case 'Submitted':
-        return 'info';
-      case 'UnderReview':
-        return 'warning';
-      case 'Shortlisted':
-      case 'InterviewScheduled':
-        return 'primary';
-      case 'Offered':
-        return 'success';
-      case 'Rejected':
-      case 'Withdrawn':
-        return 'danger';
-      default:
-        return 'default';
-    }
-  };
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
@@ -64,7 +51,7 @@ export const CandidateApplicationsPage: React.FC = () => {
           </p>
         </div>
         <Link to="/jobs">
-          <Button variant="primary" icon={<Briefcase className="w-4 h-4" />}>
+          <Button variant="primary" leftIcon={<Briefcase className="w-4 h-4" />}>
             Explore Open Positions
           </Button>
         </Link>
@@ -74,7 +61,7 @@ export const CandidateApplicationsPage: React.FC = () => {
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-col md:flex-row items-center gap-4 justify-between">
         <div className="w-full md:w-72">
           <Input
-            placeholder="Search by job title..."
+            placeholder="Filter this page by job or company..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             leftIcon={<Search className="w-4 h-4 text-slate-400" />}
@@ -84,7 +71,10 @@ export const CandidateApplicationsPage: React.FC = () => {
         <div className="w-full md:w-60">
           <Select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
             options={[
               { label: 'All Statuses', value: 'ALL' },
               { label: 'Submitted', value: 'Submitted' },
@@ -92,6 +82,7 @@ export const CandidateApplicationsPage: React.FC = () => {
               { label: 'Shortlisted', value: 'Shortlisted' },
               { label: 'Interview Scheduled', value: 'InterviewScheduled' },
               { label: 'Offered', value: 'Offered' },
+              { label: 'Hired', value: 'Hired' },
               { label: 'Rejected', value: 'Rejected' },
               { label: 'Withdrawn', value: 'Withdrawn' },
             ]}
@@ -108,7 +99,7 @@ export const CandidateApplicationsPage: React.FC = () => {
       ) : isError ? (
         <div className="bg-red-50 p-6 rounded-xl border border-red-200 text-center space-y-3">
           <p className="text-red-700 text-sm font-semibold">
-            {(error as any)?.response?.data?.error?.message || 'Failed to load applications.'}
+            {getErrorMessage(error, 'Failed to load applications.')}
           </p>
           <Button variant="secondary" size="sm" onClick={() => refetch()}>
             Retry
@@ -145,36 +136,33 @@ export const CandidateApplicationsPage: React.FC = () => {
               <div className="space-y-1.5 flex-1">
                 <div className="flex items-center gap-3 flex-wrap">
                   <h3 className="font-bold text-slate-900 text-base">{app.jobTitle || 'Job Application'}</h3>
-                  <Badge variant={getStatusVariant(app.status)} size="sm">
+                  <Badge status={app.status} size="sm">
                     {app.status}
                   </Badge>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-                  {app.department && <span>Department: {app.department}</span>}
-                  {app.createdAt && (
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5" />
-                      Applied on {new Date(app.createdAt).toLocaleDateString()}
-                    </span>
-                  )}
-                  {app.candidateEmail && <span>Candidate: {app.candidateEmail}</span>}
+                  {app.companyName && <span>{app.companyName}</span>}
+                  <span className="flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5" />
+                    Applied on {new Date(app.appliedAtUtc).toLocaleDateString()}
+                  </span>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100 shrink-0">
                 <Link to={`/candidate/applications/${app.id}`}>
-                  <Button variant="secondary" size="sm" icon={<Eye className="w-3.5 h-3.5" />}>
+                  <Button variant="secondary" size="sm" leftIcon={<Eye className="w-3.5 h-3.5" />}>
                     View Timeline
                   </Button>
                 </Link>
 
-                {app.status !== 'Withdrawn' && app.status !== 'Rejected' && app.status !== 'Offered' && (
+                {!isFinalStatus(app.status) && (
                   <Button
                     variant="ghost"
                     size="sm"
                     className="text-red-600 hover:bg-red-50 hover:text-red-700"
-                    icon={<Ban className="w-3.5 h-3.5" />}
+                    leftIcon={<Ban className="w-3.5 h-3.5" />}
                     onClick={() => setSelectedAppId(app.id)}
                   >
                     Withdraw
@@ -186,12 +174,20 @@ export const CandidateApplicationsPage: React.FC = () => {
         </div>
       )}
 
+      {!isLoading && !isError && (
+        <Pagination
+          page={page}
+          totalPages={data?.pagination?.totalPages ?? 1}
+          onPageChange={setPage}
+        />
+      )}
+
       {selectedAppId && (
         <WithdrawApplicationModal
           isOpen={!!selectedAppId}
           onClose={() => setSelectedAppId(null)}
           applicationId={selectedAppId}
-          onSuccess={() => refetch()}
+          onSuccess={() => queryClient.invalidateQueries()}
         />
       )}
     </div>

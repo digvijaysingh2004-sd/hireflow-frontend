@@ -67,7 +67,9 @@ export const jobsApi = {
   },
 
   async getCompanies(): Promise<any[]> {
-    const response = await hiringClient.get('/api/v1/companies');
+    const response = await hiringClient.get('/api/v1/companies', {
+      params: { pageSize: 100 },
+    });
     if (response.data?.items && Array.isArray(response.data.items)) {
       return response.data.items;
     }

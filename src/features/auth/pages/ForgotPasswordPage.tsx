@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { KeyRound, Mail, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 import { forgotPasswordSchema, ForgotPasswordSchemaType } from '../schemas';
 import { authApi } from '../api';
+import { getErrorMessage } from '../../../lib/apiError';
 
 export const ForgotPasswordPage: React.FC = () => {
   const navigate = useNavigate();
@@ -31,9 +32,7 @@ export const ForgotPasswordPage: React.FC = () => {
         navigate('/reset-password', { state: { email: data.email } });
       }, 2000);
     } catch (err: unknown) {
-      setServerError(
-        err instanceof Error ? err.message : 'Failed to process password reset. Please try again.'
-      );
+      setServerError(getErrorMessage(err, 'Failed to process password reset. Please try again.'));
     } finally {
       setIsLoading(false);
     }

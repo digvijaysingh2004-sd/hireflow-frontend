@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Briefcase, IndianRupee, ArrowRight, Building2 } from 'lucide-react';
+import { MapPin, Briefcase, Banknote, ArrowRight, Building2 } from 'lucide-react';
 import { Job } from '../types';
+import { formatSalaryRange } from '../salary';
 import { Badge } from '../../../components/ui/Badge';
 
 interface JobCardProps {
@@ -9,10 +10,7 @@ interface JobCardProps {
 }
 
 export const JobCard: React.FC<JobCardProps> = ({ job }) => {
-  const formatSalary = (amount?: number) => {
-    if (!amount) return null;
-    return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(amount);
-  };
+  const salary = formatSalaryRange(job);
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs hover:shadow-md hover:border-indigo-200 transition-all flex flex-col justify-between">
@@ -21,7 +19,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job }) => {
           <div>
             <span className="text-xs font-semibold text-indigo-600 flex items-center gap-1 mb-1">
               <Building2 className="w-3.5 h-3.5" />
-              {job.company?.name || 'HireFlow Client Partner'}
+              {job.companyName || 'Company not specified'}
             </span>
             <h3 className="text-lg font-bold text-slate-900 leading-snug hover:text-indigo-600 transition-colors">
               <Link to={`/jobs/${job.id}`}>{job.title}</Link>
@@ -45,10 +43,10 @@ export const JobCard: React.FC<JobCardProps> = ({ job }) => {
             <Briefcase className="w-3.5 h-3.5 text-slate-400" />
             {job.employmentType} {job.workMode ? `• ${job.workMode}` : ''}
           </span>
-          {(job.salaryMin || job.salaryMax) && (
+          {salary && (
             <span className="flex items-center gap-1 text-slate-700 font-semibold">
-              <IndianRupee className="w-3.5 h-3.5 text-emerald-600" />
-              {job.salaryMin ? formatSalary(job.salaryMin) : '0'} - {job.salaryMax ? formatSalary(job.salaryMax) : 'Open'}
+              <Banknote className="w-3.5 h-3.5 text-emerald-600" />
+              {salary}
             </span>
           )}
         </div>

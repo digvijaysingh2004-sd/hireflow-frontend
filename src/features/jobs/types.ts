@@ -6,19 +6,19 @@ export interface Company {
   id: string;
   name: string;
   slug: string;
-  websiteUrl?: string;
+  website?: string;
   description?: string;
-  industry?: string;
-  location?: string;
 }
 
 export interface Job {
   id: string;
   companyId: string;
-  company?: Company;
+  companyName: string;
   title: string;
   slug: string;
   description: string;
+  requirements?: string;
+  department?: string;
   location?: string;
   employmentType: EmploymentType;
   workMode?: WorkMode;
@@ -35,13 +35,14 @@ export interface Job {
   closedAtUtc?: string;
   createdAtUtc: string;
   updatedAtUtc: string;
-  canApply?: boolean;
 }
 
 export interface CreateJobData {
   companyId: string;
   title: string;
   description: string;
+  requirements?: string;
+  department?: string;
   location?: string;
   employmentType: EmploymentType;
   workMode?: WorkMode;
@@ -68,11 +69,7 @@ export interface JobFilterParams {
 
 export interface JobStatistics {
   jobId: string;
-  viewCount: number;
-  applicationCount: number;
-  submittedCount: number;
-  shortlistedCount: number;
-  interviewCount: number;
-  offeredCount: number;
-  hiredCount: number;
+  jobTitle: string;
+  totalApplications: number;
+  applicationsByStatus: Record<string, number>;
 }
