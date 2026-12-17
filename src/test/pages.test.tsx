@@ -282,3 +282,39 @@ describe('audit log', () => {
     expect(within(row).getByText('Not recorded')).toBeInTheDocument();
   });
 });
+
+describe('verification code emails', () => {
+  async function registerAccount(response: object) {
+    const post = vi.spyOn(identityClient, 'post').mockResolvedValue({ data: response } as never);
+    open('/register');
+    const fill = (placeholder: string, value: string, index = 0) =>
+      fireEvent.change(screen.getAllByPlaceholderText(placeholder)[index], { target: { value } });
+    fill('Jane', 'Asha');
+    fill('Doe', 'Sharma');
+    fill('jane.doe@example.com', 'asha@example.com');
+    fill('••••••••', 'SecurePass123!', 0);
+    fill('••••••••', 'SecurePass123!', 1);
+    fireEvent.submit(screen.getByPlaceholderText('Jane').closest('form')!);
+    await screen.findByText('Email Verification');
+    return post;
+  }
+
+  it('says so when the account was created but the email failed, and can resend', async () => {
+    const post = await registerAccount({ userId: 'u1', emailSent: false });
+    expect(screen.getByText(/could not send the verification email/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /resend otp code/i }));
+    expect(await screen.findByText(/new code is on its way/i)).toBeInTheDocument();
+    expect(post).toHaveBeenLastCalledWith('/api/v1/auth/resend-otp', { email: 'asha@example.com', purpose: 'EmailVerification' });
+  });
+
+  it('shows no warning when the email was sent', async () => {
+    await registerAccount({ userId: 'u1' });
+    expect(screen.queryByText(/could not send/i)).not.toBeInTheDocument();
+  });
+
+  it('password reset offers a way to request another code', () => {
+    open('/reset-password');
+    expect(screen.getByRole('link', { name: /request a new one/i })).toHaveAttribute('href', '/forgot-password');
+  });
+});

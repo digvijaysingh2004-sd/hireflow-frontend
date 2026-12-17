@@ -30,8 +30,8 @@ export const RegisterPage: React.FC = () => {
     setServerError(null);
     clearError();
     try {
-      await registerUser(data);
-      navigate('/verify-email', { state: { email: data.email } });
+      const emailSent = await registerUser(data);
+      navigate('/verify-email', { state: { email: data.email, emailSent } });
     } catch (err: unknown) {
       setServerError(
         err instanceof Error ? err.message : 'Registration failed. Please try again.'
