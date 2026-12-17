@@ -17,9 +17,15 @@ export const VerifyOtpPage: React.FC = () => {
   useEffect(() => clearError(), [clearError]);
 
 
-  const prefilledEmail = (location.state as { email?: string })?.email || '';
+  const state = location.state as { email?: string; emailSent?: boolean } | null;
+  const prefilledEmail = state?.email || '';
 
-  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const [resendMessage, setResendMessage] = useState<string | null>(
+    state?.emailSent === false
+      ? 'Your account was created, but we could not send the verification email. Use "Resend OTP Code" below to try again.'
+      : null
+  );
+  const [isResending, setIsResending] = useState<boolean>(false);
   const [resendCooldown, setResendCooldown] = useState<number>(0);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
 
@@ -70,12 +76,15 @@ export const VerifyOtpPage: React.FC = () => {
     if (resendCooldown > 0 || !(await trigger('email'))) return;
     const email = getValues('email');
     setResendMessage(null);
+    setIsResending(true);
     try {
       await authApi.resendOtp(email);
-      setResendMessage('A new 6-digit OTP code has been sent to your email.');
+      setResendMessage('If this account still needs verification, a new code is on its way. Check your spam folder too.');
       setResendCooldown(30);
     } catch (err: unknown) {
       setResendMessage(getErrorMessage(err, 'Failed to resend OTP code.'));
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -165,11 +174,15 @@ export const VerifyOtpPage: React.FC = () => {
             <button
               type="button"
               onClick={handleResend}
-              disabled={resendCooldown > 0}
+              disabled={isResending || resendCooldown > 0}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-500 disabled:text-slate-400 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend OTP Code'}
+              {isResending
+                ? 'Sending...'
+                : resendCooldown > 0
+                  ? `Resend OTP in ${resendCooldown}s`
+                  : 'Resend OTP Code'}
             </button>
           </div>
         </div>

@@ -27,7 +27,7 @@ export const ForgotPasswordPage: React.FC = () => {
     setSuccessMessage(null);
     try {
       await authApi.forgotPassword(data.email);
-      setSuccessMessage('If an account with that email exists, password reset instructions have been sent.');
+      setSuccessMessage('If an account with that email exists, a reset code is on its way. Check your spam folder too.');
       setTimeout(() => {
         navigate('/reset-password', { state: { email: data.email } });
       }, 2000);

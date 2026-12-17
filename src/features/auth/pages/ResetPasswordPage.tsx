@@ -165,7 +165,13 @@ export const ResetPasswordPage: React.FC = () => {
             </button>
           </form>
 
-          <div className="mt-6 text-center text-xs text-slate-500">
+          <div className="mt-6 text-center text-xs text-slate-500 space-y-2">
+            <p>
+              Didn't get a code?{' '}
+              <Link to="/forgot-password" className="font-semibold text-indigo-600 hover:underline">
+                Request a new one
+              </Link>
+            </p>
             <Link to="/login" className="font-semibold text-indigo-600 hover:underline">
               Back to Login
             </Link>

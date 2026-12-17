@@ -12,7 +12,8 @@ interface AuthContextType {
   isLoading: boolean;
   error: string | null;
   login: (data: LoginSchemaType) => Promise<void>;
-  register: (data: RegisterSchemaType) => Promise<void>;
+  /** Resolves to false if the account was created but the verification email could not be sent. */
+  register: (data: RegisterSchemaType) => Promise<boolean>;
   verifyOtp: (data: VerifyOtpSchemaType) => Promise<boolean>;
   logout: () => Promise<void>;
   clearError: () => void;
@@ -69,12 +70,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const register = async (data: RegisterSchemaType) => {
+  const register = async (data: RegisterSchemaType): Promise<boolean> => {
     setIsLoading(true);
     setError(null);
     try {
       const { confirmPassword: _, ...payload } = data;
-      await authApi.register(payload);
+      const { emailSent } = await authApi.register(payload);
+      return emailSent !== false;
     } catch (err: unknown) {
       const message = getErrorMessage(err, 'Registration failed. Network or server error. Please try again.');
       setError(message);

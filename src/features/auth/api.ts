@@ -13,7 +13,7 @@ export const authApi = {
     return response.data.data || response.data;
   },
 
-  async register(data: Omit<RegisterSchemaType, 'confirmPassword'>): Promise<{ message?: string; userId?: string; email?: string }> {
+  async register(data: Omit<RegisterSchemaType, 'confirmPassword'>): Promise<{ message?: string; userId?: string; emailSent?: boolean }> {
     const response = await identityClient.post('/api/v1/auth/register', data);
     return response.data.data || response.data;
   },
