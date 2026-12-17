@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { Briefcase, Lock, Mail, User as UserIcon, AlertCircle, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
-import { registerSchema, RegisterSchemaType } from '../schemas';
+import { registerSchema, RegisterSchemaInput, RegisterSchemaType } from '../schemas';
 import { useAuth } from '../hooks/useAuth';
 
 export const RegisterPage: React.FC = () => {
@@ -19,7 +19,7 @@ export const RegisterPage: React.FC = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<RegisterSchemaType>({
+  } = useForm<RegisterSchemaInput, unknown, RegisterSchemaType>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       role: 'Candidate',

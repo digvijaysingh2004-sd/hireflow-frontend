@@ -30,6 +30,8 @@ export const registerSchema = z
     path: ['confirmPassword'],
   });
 
+// Form input before defaults are applied (role is optional here)
+export type RegisterSchemaInput = z.input<typeof registerSchema>;
 export type RegisterSchemaType = z.infer<typeof registerSchema>;
 
 export const verifyOtpSchema = z.object({
