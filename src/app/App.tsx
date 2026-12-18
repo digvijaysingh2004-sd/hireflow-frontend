@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { PublicLayout } from '../layouts/PublicLayout';
+import { AuthLayout } from '../layouts/AuthLayout';
 import { AppLayout } from '../layouts/AppLayout';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../features/auth/pages/LoginPage';
@@ -33,16 +34,18 @@ export const App: React.FC = () => {
         <Route path="/jobs" element={<JobsPage />} />
         <Route path="/jobs/:id" element={<JobDetailPage />} />
 
-        {/* Public Only Guest Routes */}
-        <Route element={<PublicOnly />}>
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
+      </Route>
+
+      {/* Guest-only account pages, full screen without the site header and footer */}
+      <Route element={<PublicOnly />}>
+        <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/verify-email" element={<VerifyOtpPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
         </Route>
-
-        <Route path="/unauthorized" element={<UnauthorizedPage />} />
       </Route>
 
       {/* App Layout Protected Dashboard Routes */}

@@ -57,16 +57,17 @@ export const Modal: React.FC<ModalProps> = ({
   const resolvedWidth = maxWidth.startsWith('max-w-') ? maxWidth : widthMap[maxWidth] || 'max-w-md';
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-brand-950/45 backdrop-blur-sm flex items-center justify-center p-4">
       <div
-        className={`bg-white rounded-xl shadow-xl w-full ${resolvedWidth} border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150`}
+        className={`bg-white rounded-[2rem] shadow-2xl w-full ${resolvedWidth} overflow-hidden animate-pop`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          {title && <h3 className="text-lg font-semibold text-slate-900">{title}</h3>}
+        <div className="flex items-center justify-between gap-4 px-6 pb-2 pt-6">
+          {title && <h3 className="text-2xl font-medium tracking-tight">{title}</h3>}
           <button
+            aria-label="Close"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100 transition-colors cursor-pointer ml-auto"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mist-100 hover:bg-brand-950 hover:text-white transition-colors cursor-pointer ml-auto"
           >
             <X className="w-5 h-5" />
           </button>
@@ -75,7 +76,7 @@ export const Modal: React.FC<ModalProps> = ({
         <div className="px-6 py-5 max-h-[75vh] overflow-y-auto">{children}</div>
 
         {footer && (
-          <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+          <div className="px-6 py-4 border-t border-mist-200 flex justify-end gap-3">
             {footer}
           </div>
         )}

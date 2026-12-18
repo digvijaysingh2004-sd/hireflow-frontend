@@ -14,31 +14,31 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full space-y-1">
         {label && (
-          <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+          <label htmlFor={inputId} className="block text-sm font-medium text-brand-700">
             {label}
           </label>
         )}
-        <div className="relative rounded-lg shadow-xs">
+        <div className="relative">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
               {leftIcon}
             </div>
           )}
           <input
             id={inputId}
             ref={ref}
-            className={`block w-full ${
-              leftIcon ? 'pl-9' : 'pl-3'
-            } pr-3 py-2 border ${
+            className={`block h-12 w-full rounded-2xl border bg-white text-base ${
+              leftIcon ? 'pl-11' : 'pl-4'
+            } pr-4 ${
               error
                 ? 'border-red-300 text-red-900 focus:ring-red-500 focus:border-red-500'
-                : 'border-slate-300 focus:ring-indigo-500 focus:border-indigo-500'
-            } rounded-lg text-sm placeholder-slate-400 focus:outline-hidden focus:ring-2 disabled:bg-slate-50 disabled:text-slate-500 ${className}`}
+                : 'border-mist-300 focus:ring-ember-500 focus:border-ember-500'
+            } placeholder-brand-500 focus:outline-hidden focus:ring-1 disabled:bg-mist-100 disabled:text-brand-500 ${className}`}
             {...props}
           />
         </div>
-        {error && <p className="text-xs text-red-600">{error}</p>}
-        {!error && helperText && <p className="text-xs text-slate-500">{helperText}</p>}
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        {!error && helperText && <p className="text-sm text-brand-500">{helperText}</p>}
       </div>
     );
   }

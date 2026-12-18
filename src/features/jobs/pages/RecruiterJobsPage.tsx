@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { jobsApi } from '../api/jobsApi';
+import { PageHeader } from '../../../components/ui/PageHeader';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -13,7 +14,6 @@ import { useDebouncedValue } from '../../../lib/useDebouncedValue';
 import { CreateJobModal } from '../components/CreateJobModal';
 import { CloseJobModal } from '../components/CloseJobModal';
 import {
-  Briefcase,
   Plus,
   Search,
   Users,
@@ -30,7 +30,7 @@ const ApplicantCount: React.FC<{ jobId: string }> = ({ jobId }) => {
     queryFn: () => jobsApi.getJobStatistics(jobId),
   });
   return (
-    <span className="font-semibold text-slate-800 text-sm">{data?.totalApplications ?? '–'}</span>
+    <span className="font-medium text-brand-950 text-[15px]">{data?.totalApplications ?? '–'}</span>
   );
 };
 
@@ -95,11 +95,11 @@ export const RecruiterJobsPage: React.FC = () => {
         <div>
           <Link
             to={`/jobs/${job.id}`}
-            className="font-bold text-slate-900 hover:text-indigo-600 transition-colors"
+            className="font-medium text-brand-950 hover:text-brand-600 transition-colors"
           >
             {job.title}
           </Link>
-          <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+          <div className="flex items-center gap-2 text-[15px] text-brand-500 mt-0.5">
             {[job.department, job.location, job.workMode].filter(Boolean).join(' • ')}
           </div>
         </div>
@@ -131,7 +131,7 @@ export const RecruiterJobsPage: React.FC = () => {
     {
       header: 'Created Date',
       accessor: (job) => (
-        <span className="text-xs text-slate-500">
+        <span className="text-[15px] text-brand-500">
           {new Date(job.createdAtUtc).toLocaleDateString()}
         </span>
       ),
@@ -139,7 +139,7 @@ export const RecruiterJobsPage: React.FC = () => {
     {
       header: 'Actions',
       accessor: (job) => (
-        <div className="flex items-center gap-1.5 justify-end">
+        <div className="flex flex-wrap items-center gap-1.5 max-xl:*:px-2 xl:flex-nowrap xl:justify-end">
           <Button
             variant="ghost"
             size="sm"
@@ -190,18 +190,8 @@ export const RecruiterJobsPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-            <Briefcase className="w-6 h-6 text-indigo-600" />
-            <span>Jobs Management</span>
-          </h1>
-          <p className="text-slate-600 text-sm mt-1">
-            Create new job postings, toggle live publish visibility, or close completed openings.
-          </p>
-        </div>
-
+    <div className="space-y-6">
+      <PageHeader title="Jobs" text="Post openings, publish them, and close the ones that are filled.">
         <Button
           variant="primary"
           leftIcon={<Plus className="w-4 h-4" />}
@@ -209,11 +199,11 @@ export const RecruiterJobsPage: React.FC = () => {
         >
           Post New Job Opening
         </Button>
-      </div>
+      </PageHeader>
 
       {/* Filters */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-col md:flex-row items-center gap-4 justify-between">
-        <div className="w-full md:w-80">
+      <div className="flex flex-col md:flex-row items-center gap-4 justify-between">
+        <div className="w-full md:w-96">
           <Input
             placeholder="Search by title, description, location..."
             value={searchTerm}
@@ -221,7 +211,7 @@ export const RecruiterJobsPage: React.FC = () => {
               setSearchTerm(e.target.value);
               setPage(1);
             }}
-            leftIcon={<Search className="w-4 h-4 text-slate-400" />}
+            leftIcon={<Search className="w-4 h-4 text-brand-500" />}
           />
         </div>
 
@@ -243,20 +233,18 @@ export const RecruiterJobsPage: React.FC = () => {
       </div>
 
       {/* Data Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-        <DataTable
-          columns={columns}
-          data={jobs}
-          isLoading={isLoading}
-          errorMessage={isError ? getErrorMessage(error, 'Failed to load jobs.') : undefined}
-          onRetry={refetch}
-          page={page}
-          totalPages={data?.pagination?.totalPages}
-          onPageChange={setPage}
-          keyExtractor={(item) => item.id}
-          emptyMessage="No job listings found matching your criteria."
-        />
-      </div>
+      <DataTable
+        columns={columns}
+        data={jobs}
+        isLoading={isLoading}
+        errorMessage={isError ? getErrorMessage(error, 'Failed to load jobs.') : undefined}
+        onRetry={refetch}
+        page={page}
+        totalPages={data?.pagination?.totalPages}
+        onPageChange={setPage}
+        keyExtractor={(item) => item.id}
+        emptyMessage="No job listings found matching your criteria."
+      />
 
       {isCreateModalOpen && (
         <CreateJobModal

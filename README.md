@@ -64,6 +64,17 @@
 
 ---
 
+## 🎬 Landing Page
+
+- **Colours and fonts**: `src/styles/index.css` (`mist`, `brand` = onyx, and `ember` scales, used by the whole app).
+- **Google reviews**: `src/features/landing/reviews.ts`. It ships with labelled samples; paste real reviews, set `profileUrl`, then set `isSample` to `false`.
+- **3D opening**: `src/features/landing/peopleScene.ts` (Three.js, loaded only on the home page; lowers its resolution on slow devices).
+- **Account pages**: `src/layouts/AuthLayout.tsx`, full screen without the site header and footer.
+- **Footage**: Mixkit clips 282 (silk), 40719, 49840 and 4629 (film), under the [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree).
+- **Photos**: [StockSnap](https://stocksnap.io/license), CC0.
+
+---
+
 ## 💻 Local Development Setup
 
 ### Prerequisites

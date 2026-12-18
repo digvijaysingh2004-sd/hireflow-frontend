@@ -18,16 +18,16 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className="w-full space-y-1">
         {label && (
-          <label htmlFor={selectId} className="block text-sm font-medium text-slate-700">
+          <label htmlFor={selectId} className="block text-sm font-medium text-brand-700">
             {label}
           </label>
         )}
         <select
           id={selectId}
           ref={ref}
-          className={`block w-full px-3 py-2 border ${
-            error ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-indigo-500'
-          } rounded-lg text-sm bg-white focus:outline-hidden focus:ring-2 disabled:bg-slate-50 ${className}`}
+          className={`block h-12 w-full rounded-2xl border bg-white text-base px-4 ${
+            error ? 'border-red-300 focus:ring-red-500' : 'border-mist-300 focus:ring-ember-500 focus:border-ember-500'
+          } focus:outline-hidden focus:ring-1 disabled:bg-mist-100 ${className}`}
           {...props}
         >
           {options.map((opt) => (
@@ -36,7 +36,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             </option>
           ))}
         </select>
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-600">{error}</p>}
       </div>
     );
   }

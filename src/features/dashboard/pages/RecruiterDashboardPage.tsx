@@ -1,192 +1,267 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { ArrowRight, ArrowUpRight, Briefcase, Calendar, CheckCircle, Plus, Video } from 'lucide-react';
 import { dashboardApi } from '../api/dashboardApi';
+import { applicationsApi } from '../../applications/api/applicationsApi';
+import { interviewsApi } from '../../interviews/api/interviewsApi';
+import { isPending } from '../../interviews/types';
+import { useAuth } from '../../auth/hooks/useAuth';
+import { useCandidates } from '../../auth/hooks/useUserProfiles';
+import { SilkVideo } from '../../landing/components/SilkVideo';
+import { Avatar } from '../../../components/ui/Avatar';
+import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
+import { DateTile } from '../../../components/ui/DateTile';
+import { PageHeader } from '../../../components/ui/PageHeader';
 import { getErrorMessage } from '../../../lib/apiError';
-import {
-  Activity,
-  Briefcase,
-  Users,
-  Calendar,
-  CheckCircle,
-  PlusCircle,
-  ArrowRight,
-  TrendingUp,
-  FileText,
-} from 'lucide-react';
+import { readable } from '../../../lib/labels';
+import { safeHttpUrl } from '../../../lib/url';
+
+const STAGES = ['Submitted', 'UnderReview', 'Shortlisted', 'InterviewScheduled', 'Offered', 'Hired', 'Rejected', 'Withdrawn'];
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+const greeting = () => {
+  const hour = new Date().getHours();
+  return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+};
+
+interface SectionProps {
+  title: string;
+  to: string;
+  linkLabel: string;
+  children: React.ReactNode;
+}
+
+const Section: React.FC<SectionProps> = ({ title, to, linkLabel, children }) => (
+  <section className="min-w-0 p-5 panel sm:p-7">
+    <div className="mb-5 flex items-center justify-between gap-4">
+      <h2 className="text-2xl font-medium tracking-tight">{title}</h2>
+      <Link
+        to={to}
+        aria-label={linkLabel}
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mist-100 transition-colors hover:bg-brand-950 hover:text-white"
+      >
+        <ArrowUpRight className="h-5 w-5" />
+      </Link>
+    </div>
+    {children}
+  </section>
+);
+
+const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="rounded-2xl bg-mist-100 px-5 py-8 text-center text-brand-500">{children}</p>
+);
+
+const Rows: React.FC = () => (
+  <div className="space-y-3" role="status" aria-label="Loading">
+    {[0, 1, 2].map((i) => (
+      <div key={i} className="h-14 rounded-2xl bg-mist-100 motion-safe:animate-pulse" />
+    ))}
+  </div>
+);
 
 export const RecruiterDashboardPage: React.FC = () => {
+  const { user } = useAuth();
   const { data: summary, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['dashboard-summary'],
     queryFn: () => dashboardApi.getDashboardSummary(),
   });
+  const latest = useQuery({
+    queryKey: ['recruiter-applications', 'latest'],
+    queryFn: () => applicationsApi.getStaffApplications(undefined, { page: 1, pageSize: 5 }),
+  });
+  // The API has no date filter and returns the furthest date first, so the next ones are picked here
+  const planned = useQuery({
+    queryKey: ['recruiter-interviews', 'planned'],
+    queryFn: () => interviewsApi.getInterviews({ page: 1, pageSize: 100 }),
+  });
+
+  const applications = latest.data?.data || [];
+  const interviews = (planned.data?.data || [])
+    .filter((item) => isPending(item.status) && new Date(item.endsAtUtc) >= new Date())
+    .sort((a, b) => new Date(a.startsAtUtc).getTime() - new Date(b.startsAtUtc).getTime())
+    .slice(0, 5);
+  const getCandidate = useCandidates([...applications, ...interviews]);
+
+  const show = (n?: number) => (isLoading ? '…' : n ?? '–');
+  const stages = STAGES.map((stage) => ({ stage, count: summary?.applicationsByStatus?.[stage] ?? 0 }));
+  const highest = Math.max(1, ...stages.map((s) => s.count));
+  const total = stages.reduce((sum, s) => sum + s.count, 0);
+
+  const stats = [
+    { label: 'Active jobs', count: summary?.activeJobs, icon: Briefcase, to: '/recruiter/jobs', style: 'panel' },
+    { label: 'Interviews planned', count: summary?.scheduledInterviews, icon: Calendar, to: '/recruiter/interviews', style: 'panel' },
+    {
+      label: 'People hired',
+      count: summary?.hiredCandidates,
+      icon: CheckCircle,
+      to: '/recruiter/applications',
+      style: 'rounded-[1.75rem] bg-brand-950 text-white',
+    },
+  ];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-8 rounded-2xl text-white shadow-md">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold border border-indigo-500/30">
-            <Activity className="w-3.5 h-3.5" />
-            <span>Hiring Analytics & KPI Metrics</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Recruitment Dashboard</h1>
-          <p className="text-slate-300 text-sm max-w-xl">
-            Real-time pipeline statistics, application conversions, and candidate screening metrics.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Link to="/recruiter/jobs">
-            <Button variant="primary" leftIcon={<PlusCircle className="w-4 h-4" />}>
-              Post New Job
-            </Button>
-          </Link>
-        </div>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title={`${greeting()}${user?.firstName ? `, ${user.firstName}` : ''}`}
+        text={new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+      >
+        <Link to="/recruiter/jobs" className="group btn bg-brand-950 pl-6 pr-1.5 text-white">
+          Post a job
+          <span className="ml-1 grid h-10 w-10 place-items-center rounded-full bg-ember-500 text-brand-950 transition-transform duration-300 group-hover:rotate-90">
+            <Plus className="h-5 w-5" />
+          </span>
+        </Link>
+      </PageHeader>
 
       {isError && (
-        <div
-          className="bg-red-50 p-4 rounded-xl border border-red-200 flex items-center justify-between gap-3"
-          role="alert"
-        >
-          <p className="text-red-700 text-sm font-semibold">
-            {getErrorMessage(error, 'Failed to load dashboard metrics.')}
-          </p>
+        <div className="flex items-center justify-between gap-3 rounded-3xl bg-red-50 p-5" role="alert">
+          <p className="font-medium text-red-700">{getErrorMessage(error, 'Failed to load dashboard metrics.')}</p>
           <Button variant="secondary" size="sm" onClick={() => refetch()}>
             Retry
           </Button>
         </div>
       )}
 
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {/* Active Jobs */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-2 hover:border-indigo-200 transition-all">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold uppercase tracking-wider">Active Jobs</span>
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <Briefcase className="w-5 h-5" />
+      <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-[1.7fr_1fr_1fr_1fr]">
+        <div className="relative min-h-60 overflow-hidden rounded-[1.75rem] bg-ember-500 p-3 sm:col-span-3 xl:col-span-1">
+          <SilkVideo />
+          <div className="relative flex h-full w-full max-w-72 flex-col justify-between rounded-[1.35rem] p-5 glass">
+            <div>
+              <p className="text-lg">Applications</p>
+              <p className="mt-2 font-display text-7xl font-medium leading-none tracking-[-0.05em]">{show(summary?.newApplications)}</p>
             </div>
-          </div>
-          <div className="text-3xl font-extrabold text-slate-900">
-            {isLoading ? '...' : summary?.activeJobs ?? '–'}
-          </div>
-          <div className="text-xs text-slate-500 flex items-center gap-1">
-            <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Open openings published</span>
+            <Link to="/recruiter/applications" className="group mt-4 inline-flex min-h-11 items-center gap-2 font-semibold">
+              {summary ? `${summary.pendingReviews} waiting for review` : 'Review applicants'}
+              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
         </div>
 
-        {/* Total Applications */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-2 hover:border-indigo-200 transition-all">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold uppercase tracking-wider">Applications</span>
-            <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
-              <Users className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="text-3xl font-extrabold text-slate-900">
-            {isLoading ? '...' : summary?.newApplications ?? '–'}
-          </div>
-          <div className="text-xs text-slate-500 flex items-center gap-1">
-            <FileText className="w-3.5 h-3.5 text-sky-500" />
-            <span>Total candidate submissions</span>
-          </div>
-        </div>
-
-        {/* Scheduled Interviews */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-2 hover:border-indigo-200 transition-all">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold uppercase tracking-wider">Interviews</span>
-            <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-              <Calendar className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="text-3xl font-extrabold text-slate-900">
-            {isLoading ? '...' : summary?.scheduledInterviews ?? '–'}
-          </div>
-          <div className="text-xs text-slate-500 flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5 text-purple-500" />
-            <span>Scheduled & ongoing</span>
-          </div>
-        </div>
-
-        {/* Hired / Offers */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-2 hover:border-indigo-200 transition-all">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold uppercase tracking-wider">Hired Candidates</span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <CheckCircle className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="text-3xl font-extrabold text-slate-900">
-            {isLoading ? '...' : summary?.hiredCandidates ?? '–'}
-          </div>
-          <div className="text-xs text-slate-500 flex items-center gap-1">
-            <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Applications marked as hired</span>
-          </div>
-        </div>
+        {stats.map(({ label, count, icon: Icon, to, style }, i) => (
+          <motion.div
+            key={label}
+            className="grid"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.1 + i * 0.08, ease: EASE }}
+          >
+            <Link
+              to={to}
+              className={`flex items-center gap-5 p-5 transition-transform duration-500 hover:-translate-y-1 sm:flex-col sm:items-start sm:justify-between sm:p-6 ${style}`}
+            >
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ember-500 text-brand-950">
+                <Icon className="h-5 w-5" />
+              </span>
+              <span className="flex flex-1 items-center justify-between gap-4 sm:flex-none sm:flex-col-reverse sm:items-start sm:gap-2">
+                <span className="text-lg leading-tight opacity-75">{label}</span>
+                <span className="font-display text-5xl font-medium leading-none tracking-[-0.04em] sm:text-6xl">{show(count)}</span>
+              </span>
+            </Link>
+          </motion.div>
+        ))}
       </div>
 
-      {/* Quick Action Navigation Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3 flex flex-col justify-between">
-          <div>
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
-              <Briefcase className="w-5 h-5" />
-            </div>
-            <h3 className="font-bold text-slate-900 text-lg">Manage Jobs Table</h3>
-            <p className="text-xs text-slate-500 mt-1">
-              Create, publish, edit, or close job listings for engineering and product teams.
-            </p>
-          </div>
-          <Link to="/recruiter/jobs">
-            <Button variant="secondary" size="sm" className="w-full justify-between mt-2">
-              <span>Go to Jobs</span>
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
-        </div>
+      <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
+        <Section title="Applications by stage" to="/recruiter/applications" linkLabel="Open applicants">
+          {isLoading ? (
+            <Rows />
+          ) : total === 0 ? (
+            <Note>The stages fill up with the first application.</Note>
+          ) : (
+            <ul>
+              {stages.map(({ stage, count }, i) => (
+                <li
+                  key={stage}
+                  title={`${readable(stage)}: ${count} of ${total} applications`}
+                  className="grid grid-cols-[8.75rem_1fr_2rem] items-center gap-3 rounded-xl py-2.5 hover:bg-mist-50 sm:grid-cols-[11rem_1fr_3rem]"
+                >
+                  <span className="text-[15px]">{readable(stage)}</span>
+                  <motion.span
+                    className="block h-4 origin-left rounded-r bg-brand-950"
+                    style={{ width: `${(count / highest) * 100}%` }}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 0.9, delay: 0.2 + i * 0.06, ease: EASE }}
+                  />
+                  <span className="text-right font-semibold tabular-nums">{count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
 
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3 flex flex-col justify-between">
-          <div>
-            <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-3">
-              <Users className="w-5 h-5" />
-            </div>
-            <h3 className="font-bold text-slate-900 text-lg">Screen Applicants</h3>
-            <p className="text-xs text-slate-500 mt-1">
-              Review submitted resumes, progress candidates through stages, or send rejection feedback.
-            </p>
-          </div>
-          <Link to="/recruiter/applications">
-            <Button variant="secondary" size="sm" className="w-full justify-between mt-2">
-              <span>View Applicants</span>
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-3 flex flex-col justify-between">
-          <div>
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <h3 className="font-bold text-slate-900 text-lg">Interviews Calendar</h3>
-            <p className="text-xs text-slate-500 mt-1">
-              Access Google Meet / video room links, view interviewers list, and log completion notes.
-            </p>
-          </div>
-          <Link to="/recruiter/interviews">
-            <Button variant="secondary" size="sm" className="w-full justify-between mt-2">
-              <span>View Calendar</span>
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
-        </div>
+        <Section title="Next interviews" to="/recruiter/interviews" linkLabel="Open interviews">
+          {planned.isLoading ? (
+            <Rows />
+          ) : planned.isError ? (
+            <Note>The interviews could not be loaded.</Note>
+          ) : interviews.length === 0 ? (
+            <Note>No interviews are planned.</Note>
+          ) : (
+            <ul className="space-y-4">
+              {interviews.map((item) => {
+                const start = new Date(item.startsAtUtc);
+                const href = safeHttpUrl(item.meetingUrl);
+                const { name } = getCandidate(item);
+                return (
+                  <li key={item.id} className="flex items-center gap-4">
+                    <DateTile date={start} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{name}</span>
+                      <span className="block truncate text-[15px] text-brand-500">
+                        {start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}, {item.jobTitle}
+                      </span>
+                    </span>
+                    {href && (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Join the meeting with ${name}`}
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mist-100 transition-colors hover:bg-brand-950 hover:text-white"
+                      >
+                        <Video className="h-5 w-5" />
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Section>
       </div>
+
+      <Section title="Latest applications" to="/recruiter/applications" linkLabel="Open all applications">
+        {latest.isLoading ? (
+          <Rows />
+        ) : latest.isError ? (
+          <Note>The applications could not be loaded.</Note>
+        ) : applications.length === 0 ? (
+          <Note>No one has applied yet.</Note>
+        ) : (
+          <ul className="divide-y divide-mist-200">
+            {applications.map((app) => {
+              const { name } = getCandidate(app);
+              return (
+                <li key={app.id} className="flex items-center gap-4 py-3.5 first:pt-0 last:pb-0">
+                  <Avatar name={name} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{name}</span>
+                    <span className="block truncate text-[15px] text-brand-500">{app.jobTitle}</span>
+                  </span>
+                  <span className="hidden text-[15px] text-brand-500 sm:block">{new Date(app.appliedAtUtc).toLocaleDateString()}</span>
+                  <span className="sm:w-48 sm:text-right">
+                    <Badge status={app.status} />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Section>
     </div>
   );
 };

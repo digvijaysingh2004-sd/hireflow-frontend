@@ -1,164 +1,176 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import {
-  Briefcase,
-  FileText,
-  Calendar,
-  UserCheck,
-  Users,
-  Activity,
-  Shield,
-  LogOut,
-  Menu,
-  X,
-} from 'lucide-react';
+import { Briefcase, FileText, Calendar, UserCheck, Users, LayoutGrid, Shield, LogOut, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useAuth } from '../features/auth/hooks/useAuth';
+import { Avatar } from '../components/ui/Avatar';
+import { Logo } from '../components/ui/Logo';
+import { readable } from '../lib/labels';
 
+/** Frame of all signed-in pages: a floating onyx sidebar, or a top bar with a menu on small screens. */
 export const AppLayout: React.FC = () => {
   const { user, logout } = useAuth();
-  const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const isRecruiterOrAdmin = user?.roles?.some(
-    (r) => r === 'Recruiter' || r === 'Admin' || r === 'HiringManager'
-  );
+  useEffect(() => {
+    setMenuOpen(false);
+    document.documentElement.scrollTop = 0;
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+
+  const isStaff = user?.roles?.some((r) => r === 'Recruiter' || r === 'Admin' || r === 'HiringManager');
   const isAdmin = user?.roles?.includes('Admin');
+  const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'Account';
 
-  const navItems = isRecruiterOrAdmin
+  const navItems = isStaff
     ? [
-        { label: 'Hiring Dashboard', path: '/recruiter/dashboard', icon: Activity },
-        { label: 'Jobs Table', path: '/recruiter/jobs', icon: Briefcase },
+        { label: 'Dashboard', path: '/recruiter/dashboard', icon: LayoutGrid },
+        { label: 'Jobs', path: '/recruiter/jobs', icon: Briefcase },
         { label: 'Applicants', path: '/recruiter/applications', icon: UserCheck },
-        { label: 'Scheduled Interviews', path: '/recruiter/interviews', icon: Calendar },
+        { label: 'Interviews', path: '/recruiter/interviews', icon: Calendar },
         ...(isAdmin
           ? [
-              { label: 'User Management', path: '/admin/users', icon: Users },
-              { label: 'Audit Log', path: '/admin/audit-logs', icon: Shield },
+              { label: 'Users', path: '/admin/users', icon: Users },
+              { label: 'Audit log', path: '/admin/audit-logs', icon: Shield },
             ]
           : []),
       ]
     : [
-        { label: 'My Applications', path: '/candidate/applications', icon: FileText },
-        { label: 'My Interviews', path: '/candidate/interviews', icon: Calendar },
-        { label: 'Find Jobs', path: '/jobs', icon: Briefcase },
+        { label: 'My applications', path: '/candidate/applications', icon: FileText },
+        { label: 'My interviews', path: '/candidate/interviews', icon: Calendar },
+        { label: 'Find jobs', path: '/jobs', icon: Briefcase },
       ];
 
-  return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
-      {/* Sidebar Navigation */}
-      <aside className="hidden md:flex flex-col w-64 bg-slate-900 text-slate-300 border-r border-slate-800 shrink-0">
-        <div className="h-16 px-6 flex items-center gap-2 border-b border-slate-800 font-bold text-xl text-white">
-          <Briefcase className="w-6 h-6 text-indigo-400" />
-          <span>HireFlow</span>
-        </div>
-
-        <div className="px-6 py-4 border-b border-slate-800/80">
-          <div className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">
-            Logged in as
-          </div>
-          <div className="font-semibold text-sm text-white truncate">{user?.email}</div>
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {user?.roles?.map((r) => (
-              <span
-                key={r}
-                className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30"
-              >
-                {r}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = location.pathname === item.path;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-indigo-600 text-white font-semibold shadow-xs'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="p-4 border-t border-slate-800">
-          <button
-            onClick={logout}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:bg-red-500/10 hover:text-red-400 transition-colors cursor-pointer"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* Mobile Header */}
-      <div className="md:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between border-b border-slate-800">
-        <Link to="/" className="flex items-center gap-2 font-bold text-lg text-indigo-400">
-          <Briefcase className="w-5 h-5" />
-          <span>HireFlow</span>
-        </Link>
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer"
+  const links = (place: string) =>
+    navItems.map(({ label, path, icon: Icon }) => {
+      const active = pathname === path || pathname.startsWith(`${path}/`);
+      return (
+        <Link
+          key={path}
+          to={path}
+          aria-current={active ? 'page' : undefined}
+          className={`relative flex min-h-12 items-center gap-3.5 rounded-full px-5 font-medium transition-colors ${
+            active ? 'text-brand-950' : 'text-mist-300 hover:text-white'
+          }`}
         >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+          {active && (
+            <motion.span
+              layoutId={`app-nav-${place}`}
+              className="absolute inset-0 rounded-full bg-white"
+              transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+            />
+          )}
+          <Icon className={`relative h-5 w-5 shrink-0 ${active ? 'text-ember-700' : ''}`} />
+          <span className="relative">{label}</span>
+        </Link>
+      );
+    });
+
+  const account = (
+    <div className="relative rounded-3xl bg-white/8 p-2.5">
+      <div className="flex items-center gap-3">
+        <Avatar name={name} className="bg-ember-500 text-brand-950" />
+        <span className="min-w-0">
+          <span className="block truncate font-medium text-white">{name}</span>
+          <span className="block truncate text-sm text-mist-300">{user?.roles?.map(readable).join(', ')}</span>
+        </span>
       </div>
+      <button
+        type="button"
+        onClick={logout}
+        className="mt-2.5 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white/8 font-medium text-white transition-colors hover:bg-white hover:text-brand-950"
+      >
+        <LogOut className="h-4 w-4" /> Sign out
+      </button>
+    </div>
+  );
 
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-slate-900 border-b border-slate-800 px-4 pt-2 pb-4 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = location.pathname === item.path;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium ${
-                  isActive ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-800'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-          <button
-            onClick={logout}
-            className="w-full flex items-center gap-3 px-3 py-2 text-sm text-red-400 font-medium cursor-pointer"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
-          </button>
-        </div>
-      )}
+  const glow = (
+    <div
+      aria-hidden="true"
+      className="absolute -bottom-32 -left-24 h-96 w-96 animate-drift rounded-full bg-[radial-gradient(circle,rgb(255_122_26/0.42),transparent_66%)]"
+    />
+  );
 
-      {/* Main Content Viewport */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white border-b border-slate-200 h-16 px-6 flex items-center justify-between">
-          <h2 className="font-semibold text-slate-800 text-base">
-            {navItems.find((i) => i.path === location.pathname)?.label || 'Portal Overview'}
-          </h2>
-          <div className="flex items-center gap-3 text-xs text-slate-500">
-            <span>{user?.email}</span>
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-svh overflow-clip bg-mist-100 selection:bg-ember-500 lg:flex">
+        <div
+          aria-hidden="true"
+          className="absolute -right-60 -top-72 h-[44rem] w-[44rem] rounded-full bg-[radial-gradient(circle,rgb(255_154_69/0.28),transparent_66%)]"
+        />
+
+        <aside className="sticky top-0 hidden h-svh w-72 shrink-0 p-3 pr-0 lg:block">
+          <div className="relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-brand-950 p-4">
+            {glow}
+            <Link to="/" aria-label="HireFlow home" className="relative px-2 pb-8 pt-2">
+              <Logo light />
+            </Link>
+            <nav aria-label="Main" className="relative flex-1 space-y-1 overflow-y-auto">
+              {links('side')}
+            </nav>
+            {account}
           </div>
-        </header>
+        </aside>
 
-        <main className="flex-1 p-6 overflow-y-auto">
-          <Outlet />
+        <div className="sticky top-0 z-40 p-3 lg:hidden">
+          <div className="flex h-16 items-center justify-between rounded-full pl-4 pr-2 glass">
+            <Link to="/" aria-label="HireFlow home">
+              <Logo />
+            </Link>
+            <button
+              type="button"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+              className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-brand-950 text-white"
+            >
+              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -24 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed inset-x-3 bottom-3 top-[5.5rem] z-30 flex flex-col overflow-hidden rounded-[2rem] bg-brand-950 p-4 lg:hidden"
+            >
+              {glow}
+              <nav aria-label="Mobile" className="relative flex-1 space-y-1 overflow-y-auto text-lg">
+                {links('menu')}
+              </nav>
+              {account}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Only the opacity is animated: a transform here would trap the fixed dialogs of the pages */}
+        <main className="relative min-w-0 flex-1 px-4 pb-12 pt-4 sm:px-8 lg:pt-10">
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="mx-auto max-w-[86rem]"
+          >
+            <Outlet />
+          </motion.div>
         </main>
       </div>
-    </div>
+    </MotionConfig>
   );
 };

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Briefcase, Inbox, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Inbox, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { getErrorMessage } from '../../../lib/apiError';
 import { useJobsQuery } from '../hooks/useJobsQuery';
 import { JobFilterParams } from '../types';
+import { SilkVideo } from '../../landing/components/SilkVideo';
 import { JobCard } from '../components/JobCard';
 import { JobSearchFilterBar } from '../components/JobSearchFilterBar';
 
@@ -24,17 +25,11 @@ export const JobsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-gradient-to-r from-indigo-900 to-slate-900 text-white rounded-2xl p-8 shadow-xs">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold border border-indigo-500/30 mb-3">
-            <Briefcase className="w-3.5 h-3.5" /> Over 100+ Live Tech Roles
-          </div>
-          <h1 className="text-3xl font-extrabold tracking-tight mb-2">
-            Find Your Next Career Challenge
-          </h1>
-          <p className="text-slate-300 text-sm">
-            Explore verified opportunities from top engineering teams. Apply directly with real-time status tracking.
-          </p>
+      <div className="relative overflow-hidden rounded-[2rem] bg-ember-500 px-6 py-14 sm:px-12 sm:py-20">
+        <SilkVideo />
+        <div className="relative max-w-xl rounded-3xl p-6 glass sm:p-8">
+          <h1 className="text-4xl font-medium leading-none tracking-[-0.035em] sm:text-6xl">Find your next role</h1>
+          <p className="mt-4 text-lg leading-snug">Search open jobs, apply online and follow every status change.</p>
         </div>
       </div>
 

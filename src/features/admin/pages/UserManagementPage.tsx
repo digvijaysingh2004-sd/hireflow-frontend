@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { adminApi } from '../api/adminApi';
+import { Avatar } from '../../../components/ui/Avatar';
+import { PageHeader } from '../../../components/ui/PageHeader';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -8,8 +10,9 @@ import { DataTable, Column } from '../../../components/ui/DataTable';
 import { Modal } from '../../../components/ui/Modal';
 import { useToast } from '../../../components/ui/ToastContext';
 import { getErrorMessage } from '../../../lib/apiError';
+import { readable } from '../../../lib/labels';
 import { useDebouncedValue } from '../../../lib/useDebouncedValue';
-import { Users, Search, Shield, UserCheck, UserX, Check, Trash2, AlertTriangle } from 'lucide-react';
+import { Search, Shield, UserCheck, UserX, Check, Trash2, AlertTriangle } from 'lucide-react';
 import { AdminUserItem } from '../types';
 import { UserRole } from '../../auth/types';
 import { useAuth } from '../../auth/hooks/useAuth';
@@ -96,13 +99,11 @@ export const UserManagementPage: React.FC = () => {
     {
       header: 'User Email',
       accessor: (u) => (
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-700 text-xs">
-            {u.email?.[0]?.toUpperCase() || 'U'}
-          </div>
+        <div className="flex items-center gap-3">
+          <Avatar name={u.email || 'User'} />
           <div>
-            <span className="font-semibold text-slate-900 text-sm block">{u.email}</span>
-            <span className="text-[11px] text-slate-400">ID: {u.id}</span>
+            <span className="font-medium text-brand-950 text-[15px] block">{u.email}</span>
+            <span className="text-sm text-brand-500">ID: {u.id}</span>
           </div>
         </div>
       ),
@@ -114,9 +115,9 @@ export const UserManagementPage: React.FC = () => {
           {u.roles?.map((r) => (
             <span
               key={r}
-              className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100"
+              className="rounded-full bg-mist-100 px-3 py-1 text-sm"
             >
-              {r}
+              {readable(r)}
             </span>
           ))}
         </div>
@@ -135,7 +136,7 @@ export const UserManagementPage: React.FC = () => {
       accessor: (u) => {
         const dateStr = u.createdAtUtc || u.createdAt;
         return (
-          <span className="text-xs text-slate-500">
+          <span className="text-[15px] text-brand-500">
             {dateStr ? new Date(dateStr).toLocaleDateString() : 'N/A'}
           </span>
         );
@@ -146,14 +147,14 @@ export const UserManagementPage: React.FC = () => {
       accessor: (u) => {
         const isSelf = currentUser?.id === u.id;
         return (
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center xl:justify-end gap-2 xl:flex-nowrap">
             <Button
               variant="secondary"
               size="sm"
               leftIcon={<Shield className="w-3.5 h-3.5" />}
               onClick={() => handleOpenRoleModal(u)}
             >
-              Manage Roles
+              Roles
             </Button>
 
             <Button
@@ -186,22 +187,12 @@ export const UserManagementPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-            <Users className="w-6 h-6 text-indigo-600" />
-            <span>User & Access Control Management</span>
-          </h1>
-          <p className="text-slate-600 text-sm mt-1">
-            Assign security roles (Candidate, Recruiter, HiringManager, Admin) and manage account state.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="Users" text="Give people roles and manage their accounts." />
 
       {/* Search */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex items-center justify-between">
-        <div className="w-full md:w-80">
+      <div className="flex items-center justify-between">
+        <div className="w-full md:w-96">
           <Input
             placeholder="Search by name or email..."
             value={searchTerm}
@@ -209,26 +200,24 @@ export const UserManagementPage: React.FC = () => {
               setSearchTerm(e.target.value);
               setPage(1);
             }}
-            leftIcon={<Search className="w-4 h-4 text-slate-400" />}
+            leftIcon={<Search className="w-4 h-4 text-brand-500" />}
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-        <DataTable<AdminUserItem>
-          columns={columns}
-          data={users}
-          isLoading={isLoading}
-          errorMessage={isError ? getErrorMessage(error, 'Failed to load users.') : undefined}
-          onRetry={refetch}
-          page={page}
-          totalPages={data?.pagination?.totalPages}
-          onPageChange={setPage}
-          keyExtractor={(item) => item.id}
-          emptyMessage="No system users found."
-        />
-      </div>
+      <DataTable<AdminUserItem>
+        columns={columns}
+        data={users}
+        isLoading={isLoading}
+        errorMessage={isError ? getErrorMessage(error, 'Failed to load users.') : undefined}
+        onRetry={refetch}
+        page={page}
+        totalPages={data?.pagination?.totalPages}
+        onPageChange={setPage}
+        keyExtractor={(item) => item.id}
+        emptyMessage="No system users found."
+      />
 
       {/* Role Edit Modal */}
       {editingUser && (
@@ -239,7 +228,7 @@ export const UserManagementPage: React.FC = () => {
           maxWidth="md"
         >
           <form onSubmit={handleSaveRoles} className="space-y-4">
-            <p className="text-xs text-slate-500">
+            <p className="text-[15px] text-brand-500">
               Select one or more security roles to grant permissions across the microservices platform.
             </p>
 
@@ -250,18 +239,18 @@ export const UserManagementPage: React.FC = () => {
                   <div
                     key={role}
                     onClick={() => toggleRoleSelection(role)}
-                    className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
+                    className={`flex items-center justify-between p-3 rounded-2xl border cursor-pointer transition-all ${
                       isChecked
-                        ? 'bg-indigo-50/70 border-indigo-300 text-indigo-900'
-                        : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                        ? 'bg-brand-50/70 border-brand-300 text-brand-900'
+                        : 'bg-white border-mist-200 text-brand-700 hover:border-mist-300'
                     }`}
                   >
-                    <span className="font-semibold text-sm">{role}</span>
+                    <span className="font-medium text-[15px]">{role}</span>
                     <div
                       className={`w-5 h-5 rounded-md flex items-center justify-center border ${
                         isChecked
-                          ? 'bg-indigo-600 border-indigo-600 text-white'
-                          : 'border-slate-300 bg-white'
+                          ? 'bg-brand-600 border-brand-600 text-white'
+                          : 'border-mist-300 bg-white'
                       }`}
                     >
                       {isChecked && <Check className="w-3.5 h-3.5" />}
@@ -292,18 +281,18 @@ export const UserManagementPage: React.FC = () => {
           maxWidth="md"
         >
           <div className="space-y-4">
-            <div className="p-3 bg-red-50 rounded-xl border border-red-200 flex items-start gap-3">
+            <div className="p-3 bg-red-50 rounded-2xl border border-red-200 flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-              <div className="text-xs text-red-800">
-                <p className="font-semibold mb-0.5">Warning: This action cannot be undone</p>
+              <div className="text-[15px] text-red-800">
+                <p className="font-medium mb-0.5">Warning: This action cannot be undone</p>
                 <p>
                   Permanently deletes this user account, removes all role assignments, and revokes active sessions.
                 </p>
               </div>
             </div>
 
-            <p className="text-sm text-slate-600">
-              Are you sure you want to delete user <strong className="text-slate-900 font-semibold">{userToDelete.email}</strong>?
+            <p className="text-[15px] text-brand-600">
+              Are you sure you want to delete user <strong className="text-brand-950 font-medium">{userToDelete.email}</strong>?
             </p>
 
             <div className="flex justify-end gap-2 pt-2">

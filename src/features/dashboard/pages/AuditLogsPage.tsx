@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { dashboardApi } from '../api/dashboardApi';
+import { PageHeader } from '../../../components/ui/PageHeader';
 import { Input } from '../../../components/ui/Input';
 import { getErrorMessage } from '../../../lib/apiError';
 import { useUserProfiles } from '../../auth/hooks/useUserProfiles';
 import { DataTable, Column } from '../../../components/ui/DataTable';
-import { Shield, Search, Clock, User } from 'lucide-react';
+import { Search, Clock, User } from 'lucide-react';
 import { AuditLog } from '../types';
 
 export const AuditLogsPage: React.FC = () => {
@@ -36,9 +37,9 @@ export const AuditLogsPage: React.FC = () => {
       header: 'Action Event',
       accessor: (log) => (
         <div>
-          <span className="font-bold text-slate-900 text-sm block">{log.action || 'Event Log'}</span>
+          <span className="font-medium text-brand-950 text-[15px] block">{log.action || 'Event Log'}</span>
           {log.correlationId && (
-            <span className="text-[10px] text-slate-400 font-mono block">
+            <span className="text-[13px] text-brand-500 font-mono block">
               Trace: {log.correlationId}
             </span>
           )}
@@ -48,8 +49,8 @@ export const AuditLogsPage: React.FC = () => {
     {
       header: 'Performed By',
       accessor: (log) => (
-        <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium">
-          <User className="w-3.5 h-3.5 text-slate-400" />
+        <div className="flex items-center gap-1.5 text-[15px] text-brand-700 font-medium">
+          <User className="w-3.5 h-3.5 text-brand-500" />
           <span>{getActor(log)}</span>
         </div>
       ),
@@ -57,7 +58,7 @@ export const AuditLogsPage: React.FC = () => {
     {
       header: 'Target Resource',
       accessor: (log) => (
-        <span className="text-xs font-mono text-slate-600">
+        <span className="text-[15px] font-mono text-brand-600">
           {log.entityType}: {log.entityId || 'N/A'}
         </span>
       ),
@@ -65,13 +66,13 @@ export const AuditLogsPage: React.FC = () => {
     {
       header: 'IP Address',
       accessor: (log) => (
-        <span className="text-xs font-mono text-slate-500">{log.ipAddress || 'Not recorded'}</span>
+        <span className="text-[15px] font-mono text-brand-500">{log.ipAddress || 'Not recorded'}</span>
       ),
     },
     {
       header: 'Time (your time zone)',
       accessor: (log) => (
-        <div className="flex items-center gap-1 text-xs text-slate-500">
+        <div className="flex items-center gap-1 text-[15px] text-brand-500">
           <Clock className="w-3.5 h-3.5" />
           <span>
             {new Date(log.createdAtUtc).toLocaleString(undefined, {
@@ -89,46 +90,34 @@ export const AuditLogsPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-            <Shield className="w-6 h-6 text-indigo-600" />
-            <span>Platform Security Audit Log</span>
-          </h1>
-          <p className="text-slate-600 text-sm mt-1">
-            Audit trail of hiring activity: jobs, applications, and interviews.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="Audit log" text="Who changed jobs, applications and interviews, and when." />
 
       {/* Search */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex items-center justify-between">
-        <div className="w-full md:w-80">
+      <div className="flex items-center justify-between">
+        <div className="w-full md:w-96">
           <Input
             placeholder="Filter this page by action, user, or ID..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            leftIcon={<Search className="w-4 h-4 text-slate-400" />}
+            leftIcon={<Search className="w-4 h-4 text-brand-500" />}
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-        <DataTable
-          columns={columns}
-          data={filteredLogs}
-          isLoading={isLoading}
-          errorMessage={isError ? getErrorMessage(error, 'Failed to load audit logs.') : undefined}
-          onRetry={refetch}
-          page={page}
-          totalPages={data?.pagination?.totalPages}
-          onPageChange={setPage}
-          keyExtractor={(item) => item.id}
-          emptyMessage="No audit log events recorded yet."
-        />
-      </div>
+      <DataTable
+        columns={columns}
+        data={filteredLogs}
+        isLoading={isLoading}
+        errorMessage={isError ? getErrorMessage(error, 'Failed to load audit logs.') : undefined}
+        onRetry={refetch}
+        page={page}
+        totalPages={data?.pagination?.totalPages}
+        onPageChange={setPage}
+        keyExtractor={(item) => item.id}
+        emptyMessage="No audit log events recorded yet."
+      />
     </div>
   );
 };

@@ -41,10 +41,10 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   if (isLoading) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-        <div data-testid="data-table-skeleton" className="p-4 space-y-3">
+      <div className="overflow-hidden panel">
+        <div data-testid="data-table-skeleton" className="p-5 space-y-3">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-10 bg-slate-100 rounded-lg animate-pulse" />
+            <div key={i} className="h-14 rounded-2xl bg-mist-100 motion-safe:animate-pulse" />
           ))}
         </div>
       </div>
@@ -53,9 +53,9 @@ export function DataTable<T>({
 
   if (errorMessage) {
     return (
-      <div className="bg-red-50 p-6 rounded-xl border border-red-200 text-center space-y-3" role="alert">
+      <div className="bg-red-50 p-8 rounded-[1.75rem] text-center space-y-3" role="alert">
         <AlertCircle className="w-8 h-8 mx-auto text-red-500" />
-        <p className="text-red-700 text-sm font-semibold">{errorMessage}</p>
+        <p className="text-red-700 font-medium">{errorMessage}</p>
         {onRetry && (
           <Button variant="secondary" size="sm" onClick={onRetry}>
             Retry
@@ -66,24 +66,24 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+    <div className="overflow-hidden panel">
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm text-slate-600">
-          <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <table className="block w-full text-left xl:table">
+          <thead className="hidden border-b border-mist-200 text-[15px] text-brand-500 xl:table-header-group">
             <tr>
               {columns.map((col, idx) => (
-                <th key={idx} className={`px-6 py-3.5 ${col.className || ''}`}>
+                <th key={idx} className={`whitespace-nowrap px-4 py-4 font-medium ${col.header === 'Actions' ? 'text-right' : ''} first:pl-7 last:pr-7 ${col.className || ''}`}>
                   {col.header}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="block divide-y divide-mist-200 xl:table-row-group">
             {data.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length} className="px-6 py-12 text-center text-slate-400">
+              <tr className="block xl:table-row">
+                <td colSpan={columns.length} className="block px-6 py-16 text-center text-brand-500 xl:table-cell">
                   <Inbox className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm font-medium">{emptyMessage}</p>
+                  <p className="text-lg">{emptyMessage}</p>
                 </td>
               </tr>
             ) : (
@@ -93,12 +93,17 @@ export function DataTable<T>({
                   <tr
                     key={rowKey}
                     onClick={() => onRowClick && onRowClick(row)}
-                    className={`hover:bg-slate-50/80 transition-colors ${
+                    className={`block px-5 py-4 transition-colors sm:max-xl:grid sm:max-xl:grid-cols-2 sm:max-xl:gap-x-12 hover:bg-mist-50 xl:table-row ${
                       onRowClick ? 'cursor-pointer' : ''
                     }`}
                   >
                     {columns.map((col, colIdx) => (
-                      <td key={colIdx} className={`px-6 py-4 text-sm text-slate-800 ${col.className || ''}`}>
+                      // On phones each row is a card: the first cell is its title, the others show their column name
+                      <td
+                        key={colIdx}
+                        data-label={col.header}
+                        className={`flex items-center justify-between gap-4 py-1.5 text-[15px] before:shrink-0 before:text-brand-500 before:content-[attr(data-label)] first:before:hidden last:before:hidden sm:max-xl:last:col-span-2 xl:table-cell xl:px-4 xl:py-4 xl:before:hidden xl:first:pl-7 xl:last:pr-7 ${col.className || ''}`}
+                      >
                         {col.cell
                           ? col.cell(row)
                           : col.accessor

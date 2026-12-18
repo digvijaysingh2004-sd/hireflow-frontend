@@ -146,6 +146,22 @@ describe('job search', () => {
   });
 });
 
+describe('home page', () => {
+  it('shows live jobs and marks sample reviews as samples', async () => {
+    open('/');
+    expect(await screen.findByRole('link', { name: 'Backend Engineer' })).toHaveAttribute('href', '/jobs/job-1');
+    expect(screen.getByText(/sample content/i)).toBeInTheDocument();
+  });
+
+  it('has a phone menu that opens and closes', async () => {
+    open('/');
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    expect(screen.getByRole('navigation', { name: 'Mobile' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close menu' }));
+    await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Mobile' })).not.toBeInTheDocument());
+  });
+});
+
 describe('job detail', () => {
   it('shows requirements, and Apply only to people who can apply', async () => {
     const guest = open('/jobs/job-1');
@@ -250,7 +266,7 @@ describe('candidate pages', () => {
   it('application detail shows dates, cover note and timeline', async () => {
     open('/candidate/applications/app-1', 'Candidate');
     expect(await screen.findByText('Hire me')).toBeInTheDocument();
-    expect(await screen.findByText('UnderReview')).toBeInTheDocument();
+    expect(await screen.findByText('Under Review')).toBeInTheDocument();
     expect(screen.getByText(/looks good/i)).toBeInTheDocument();
     expect(screen.queryByText(/invalid date|N\/A/i)).not.toBeInTheDocument();
   });

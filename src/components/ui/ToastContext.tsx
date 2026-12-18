@@ -67,7 +67,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             <div className="flex items-center gap-2.5">
               {toast.type === 'success' && <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />}
               {toast.type === 'error' && <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />}
-              {toast.type === 'info' && <Info className="w-5 h-5 text-indigo-400 shrink-0" />}
+              {toast.type === 'info' && <Info className="w-5 h-5 text-brand-400 shrink-0" />}
               <span>{toast.message}</span>
             </div>
             <button

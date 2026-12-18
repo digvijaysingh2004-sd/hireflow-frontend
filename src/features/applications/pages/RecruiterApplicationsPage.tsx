@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { jobsApi } from '../../jobs/api/jobsApi';
 import { applicationsApi } from '../api/applicationsApi';
+import { Avatar } from '../../../components/ui/Avatar';
+import { PageHeader } from '../../../components/ui/PageHeader';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -11,7 +13,7 @@ import { useCandidates } from '../../auth/hooks/useUserProfiles';
 import { Select } from '../../../components/ui/Select';
 import { DataTable, Column } from '../../../components/ui/DataTable';
 import { ApplicantScreeningDrawer } from '../components/ApplicantScreeningDrawer';
-import { UserCheck, Search, Eye } from 'lucide-react';
+import { Search, Eye } from 'lucide-react';
 import { Application, ApplicationStatus } from '../types';
 
 export const RecruiterApplicationsPage: React.FC = () => {
@@ -66,9 +68,12 @@ export const RecruiterApplicationsPage: React.FC = () => {
       accessor: (app) => {
         const { name, email } = getCandidate(app);
         return (
-          <div>
-            <span className="font-semibold text-slate-900 text-sm block">{name}</span>
-            {email && email !== name && <span className="text-xs text-slate-500">{email}</span>}
+          <div className="flex min-w-0 items-center gap-3">
+            <Avatar name={name} />
+            <div className="min-w-0">
+              <span className="block font-medium">{name}</span>
+              {email && email !== name && <span className="block truncate text-brand-500">{email}</span>}
+            </div>
           </div>
         );
       },
@@ -77,9 +82,9 @@ export const RecruiterApplicationsPage: React.FC = () => {
       header: 'Job Title',
       accessor: (app) => (
         <div>
-          <span className="font-medium text-slate-800 text-sm">{app.jobTitle || 'Job Position'}</span>
+          <span className="font-medium text-brand-950 text-[15px]">{app.jobTitle || 'Job Position'}</span>
           {app.companyName && (
-            <span className="block text-xs text-slate-500">{app.companyName}</span>
+            <span className="block text-[15px] text-brand-500">{app.companyName}</span>
           )}
         </div>
       ),
@@ -95,7 +100,7 @@ export const RecruiterApplicationsPage: React.FC = () => {
     {
       header: 'Applied Date',
       accessor: (app) => (
-        <span className="text-xs text-slate-500">
+        <span className="text-[15px] text-brand-500">
           {new Date(app.appliedAtUtc).toLocaleDateString()}
         </span>
       ),
@@ -103,7 +108,7 @@ export const RecruiterApplicationsPage: React.FC = () => {
     {
       header: 'Actions',
       accessor: (app) => (
-        <div className="flex items-center justify-end">
+        <div className="flex flex-wrap items-center xl:justify-end xl:flex-nowrap">
           <Button
             variant="secondary"
             size="sm"
@@ -118,22 +123,12 @@ export const RecruiterApplicationsPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-            <UserCheck className="w-6 h-6 text-indigo-600" />
-            <span>Applicant Screening Portal</span>
-          </h1>
-          <p className="text-slate-600 text-sm mt-1">
-            Review applicant resumes, transition candidate hiring stages, and schedule interview rounds.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="Applicants" text="Review people, move them to the next stage and plan interviews." />
 
       {/* Filters */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-col md:flex-row items-center gap-4 justify-between">
-        <div className="w-full md:w-72">
+      <div className="flex flex-col md:flex-row items-center gap-4 justify-between">
+        <div className="w-full md:w-96">
           <Select
             aria-label="Job"
             value={jobId}
@@ -142,12 +137,12 @@ export const RecruiterApplicationsPage: React.FC = () => {
           />
         </div>
 
-        <div className="w-full md:w-80">
+        <div className="w-full md:w-96">
           <Input
             placeholder="Filter this page by candidate or job..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            leftIcon={<Search className="w-4 h-4 text-slate-400" />}
+            leftIcon={<Search className="w-4 h-4 text-brand-500" />}
           />
         </div>
 
@@ -174,20 +169,18 @@ export const RecruiterApplicationsPage: React.FC = () => {
       </div>
 
       {/* Data Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-        <DataTable
-          columns={columns}
-          data={filteredApplications}
-          isLoading={isLoading}
-          errorMessage={isError ? getErrorMessage(error, 'Failed to load applications.') : undefined}
-          onRetry={refetch}
-          page={page}
-          totalPages={data?.pagination?.totalPages}
-          onPageChange={setPage}
-          keyExtractor={(item) => item.id}
-          emptyMessage="No candidate applications found."
-        />
-      </div>
+      <DataTable
+        columns={columns}
+        data={filteredApplications}
+        isLoading={isLoading}
+        errorMessage={isError ? getErrorMessage(error, 'Failed to load applications.') : undefined}
+        onRetry={refetch}
+        page={page}
+        totalPages={data?.pagination?.totalPages}
+        onPageChange={setPage}
+        keyExtractor={(item) => item.id}
+        emptyMessage="No candidate applications found."
+      />
 
       {selectedApplication && (
         <ApplicantScreeningDrawer

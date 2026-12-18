@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Briefcase, Banknote, ArrowRight, Building2 } from 'lucide-react';
+import { MapPin, Briefcase, Banknote, ArrowUpRight } from 'lucide-react';
 import { Job } from '../types';
 import { formatSalaryRange } from '../salary';
 import { Badge } from '../../../components/ui/Badge';
@@ -11,76 +11,74 @@ interface JobCardProps {
 
 export const JobCard: React.FC<JobCardProps> = ({ job }) => {
   const salary = formatSalaryRange(job);
+  const company = job.companyName || 'Company not specified';
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs hover:shadow-md hover:border-indigo-200 transition-all flex flex-col justify-between">
+    <article className="group relative flex flex-col justify-between rounded-[2rem] bg-white p-6 transition-shadow duration-500 hover:shadow-[0_30px_60px_-25px_rgb(11_14_18/0.35)] sm:p-7">
       <div>
-        <div className="flex items-start justify-between gap-4 mb-3">
-          <div>
-            <span className="text-xs font-semibold text-indigo-600 flex items-center gap-1 mb-1">
-              <Building2 className="w-3.5 h-3.5" />
-              {job.companyName || 'Company not specified'}
+        <div className="flex items-center justify-between gap-4">
+          <span className="flex min-w-0 items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-950 font-display text-lg font-medium text-white transition-colors duration-500 group-hover:bg-ember-500 group-hover:text-brand-950"
+            >
+              {company.charAt(0)}
             </span>
-            <h3 className="text-lg font-bold text-slate-900 leading-snug hover:text-indigo-600 transition-colors">
-              <Link to={`/jobs/${job.id}`}>{job.title}</Link>
-            </h3>
-          </div>
+            <span className="truncate font-medium">{company}</span>
+          </span>
           <Badge status={job.status} />
         </div>
 
-        <p className="text-slate-600 text-sm line-clamp-2 mb-4">
-          {job.description}
-        </p>
+        <h3 className="mt-6 text-2xl font-medium leading-tight tracking-tight">
+          {/* The link covers the whole card */}
+          <Link to={`/jobs/${job.id}`} className="after:absolute after:inset-0 after:rounded-[2rem]">
+            {job.title}
+          </Link>
+        </h3>
+        <p className="mt-2 line-clamp-2 text-brand-600">{job.description}</p>
 
-        <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-xs font-medium text-slate-500 mb-4">
+        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
           {job.location && (
-            <span className="flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-slate-400" />
+            <span className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4 text-ember-700" />
               {job.location}
             </span>
           )}
-          <span className="flex items-center gap-1">
-            <Briefcase className="w-3.5 h-3.5 text-slate-400" />
+          <span className="flex items-center gap-1.5">
+            <Briefcase className="h-4 w-4 text-ember-700" />
             {job.employmentType} {job.workMode ? `• ${job.workMode}` : ''}
           </span>
           {salary && (
-            <span className="flex items-center gap-1 text-slate-700 font-semibold">
-              <Banknote className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="flex items-center gap-1.5 font-semibold">
+              <Banknote className="h-4 w-4 text-ember-700" />
               {salary}
             </span>
           )}
         </div>
 
         {job.skills && job.skills.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mb-4">
+          <div className="mt-5 flex flex-wrap gap-1.5">
             {job.skills.slice(0, 4).map((skill, idx) => (
-              <span
-                key={idx}
-                className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium"
-              >
+              <span key={idx} className="rounded-full bg-mist-100 px-3 py-1 text-sm">
                 {skill}
               </span>
             ))}
-            {job.skills.length > 4 && (
-              <span className="px-2 py-0.5 rounded bg-slate-50 text-slate-400 text-[11px]">
-                +{job.skills.length - 4} more
-              </span>
-            )}
+            {job.skills.length > 4 && <span className="px-1 py-1 text-sm text-brand-500">+{job.skills.length - 4} more</span>}
           </div>
         )}
       </div>
 
-      <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-        <span className="text-[11px] text-slate-400">
+      <div className="mt-7 flex items-center justify-between border-t border-mist-200 pt-4">
+        <span className="text-sm text-brand-500">
           Posted {job.publishedAtUtc ? new Date(job.publishedAtUtc).toLocaleDateString() : 'Recently'}
         </span>
-        <Link
-          to={`/jobs/${job.id}`}
-          className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:underline"
+        <span
+          aria-hidden="true"
+          className="grid h-11 w-11 place-items-center rounded-full bg-mist-100 transition-all duration-500 group-hover:rotate-45 group-hover:bg-brand-950 group-hover:text-white"
         >
-          View Details <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
+          <ArrowUpRight className="h-5 w-5" />
+        </span>
       </div>
-    </div>
+    </article>
   );
 };

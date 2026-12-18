@@ -8,19 +8,19 @@ interface PaginationProps {
 }
 
 const buttonClass =
-  'p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer';
+  'grid h-11 w-11 place-items-center rounded-full bg-mist-100 hover:bg-brand-950 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer';
 
 export const Pagination: React.FC<PaginationProps> = ({ page, totalPages, onPageChange }) => {
   // Stay visible past the last page (e.g. its only row was deleted) so the user can go back.
   if (totalPages <= 1 && page <= 1) return null;
 
   return (
-    <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+    <div className="flex items-center justify-between border-t border-mist-200 px-7 py-3 text-[15px] text-brand-500">
       <span>
-        Page <strong className="font-semibold text-slate-800">{page}</strong> of{' '}
-        <strong className="font-semibold text-slate-800">{Math.max(totalPages, 1)}</strong>
+        Page <strong className="font-semibold text-brand-950">{page}</strong> of{' '}
+        <strong className="font-semibold text-brand-950">{Math.max(totalPages, 1)}</strong>
       </span>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-2">
         <button
           type="button"
           aria-label="Previous page"

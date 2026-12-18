@@ -30,17 +30,18 @@ export const Drawer: React.FC<DrawerProps> = ({ isOpen, onClose, title, children
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
       <div
-        className="absolute inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+        className="absolute inset-0 bg-brand-950/45 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className={`w-screen ${size === 'lg' ? 'max-w-2xl' : 'max-w-md'} bg-white shadow-2xl border-l border-slate-200 flex flex-col`}>
-          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            {title && <h3 className="text-lg font-bold text-slate-900">{title}</h3>}
+      <div className="fixed inset-y-0 right-0 max-w-full flex sm:pl-10">
+        <div className={`w-screen ${size === 'lg' ? 'max-w-2xl' : 'max-w-md'} bg-white shadow-2xl flex flex-col animate-slide sm:rounded-l-[2rem]`}>
+          <div className="px-6 pb-2 pt-6 flex items-center justify-between">
+            {title && <h3 className="text-2xl font-medium tracking-tight">{title}</h3>}
             <button
+              aria-label="Close"
               onClick={onClose}
-              className="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100 cursor-pointer ml-auto"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mist-100 hover:bg-brand-950 hover:text-white cursor-pointer ml-auto"
             >
               <X className="w-5 h-5" />
             </button>
@@ -48,7 +49,7 @@ export const Drawer: React.FC<DrawerProps> = ({ isOpen, onClose, title, children
 
           <div className="flex-1 px-6 py-6 overflow-y-auto">{children}</div>
 
-          {footer && <div className="px-6 py-4 bg-slate-50 border-t border-slate-100">{footer}</div>}
+          {footer && <div className="px-6 py-4 border-t border-mist-200">{footer}</div>}
         </div>
       </div>
     </div>

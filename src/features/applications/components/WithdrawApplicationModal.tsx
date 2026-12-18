@@ -45,7 +45,7 @@ export const WithdrawApplicationModal: React.FC<WithdrawApplicationModalProps> =
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Withdraw Application" maxWidth="max-w-md">
       <form onSubmit={handleWithdraw} className="space-y-4">
-        <div className="flex items-start gap-3 p-3 bg-amber-50 rounded-lg border border-amber-200 text-amber-800 text-xs">
+        <div className="flex items-start gap-3 p-3 bg-amber-50 rounded-2xl border border-amber-200 text-amber-800 text-[15px]">
           <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
           <span>
             Withdrawing your application is permanent. The hiring team will be notified of your decision.
@@ -53,7 +53,7 @@ export const WithdrawApplicationModal: React.FC<WithdrawApplicationModalProps> =
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+          <label className="block text-[15px] font-medium text-brand-700 mb-1">
             Reason for Withdrawal <span className="text-red-500">*</span>
           </label>
           <textarea
@@ -63,7 +63,7 @@ export const WithdrawApplicationModal: React.FC<WithdrawApplicationModalProps> =
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="e.g., Accepted another offer, Position no longer fits goals..."
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-slate-900"
+            className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 focus:border-transparent text-brand-950"
           />
         </div>
 

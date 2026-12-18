@@ -1,10 +1,176 @@
 @import "tailwindcss";
+@import "@fontsource-variable/funnel-display";
+@import "@fontsource-variable/funnel-sans";
+
+@theme {
+  --font-sans: 'Funnel Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Funnel Display Variable', 'Funnel Sans Variable', system-ui, sans-serif;
+
+  /* Porcelain mist, 60%: page backgrounds */
+  --color-mist-50: #f8f9f9;
+  --color-mist-100: #eef1f1;
+  --color-mist-200: #e0e5e6;
+  --color-mist-300: #cbd3d5;
+
+  /* Midnight onyx, 30%: text, buttons and dark sections. The whole app uses it as `brand`. */
+  --color-brand-50: #f1f3f4;
+  --color-brand-100: #e2e6e9;
+  --color-brand-200: #c6cdd3;
+  --color-brand-300: #a3adb6;
+  --color-brand-400: #7b8894;
+  --color-brand-500: #566270;
+  --color-brand-600: #29313c;
+  --color-brand-700: #1c222b;
+  --color-brand-800: #171c24;
+  --color-brand-900: #11151b;
+  --color-brand-950: #0b0e12;
+
+  /* Saffron ember, 10%: accents only. Text on 400/500 is onyx; use 700 for ember text on mist. */
+  --color-ember-200: #ffd9b8;
+  --color-ember-300: #ffbd85;
+  --color-ember-400: #ff9a45;
+  --color-ember-500: #ff7a1a;
+  --color-ember-700: #ad4300;
+
+  --color-slate-800: #1c222b;
+  --color-slate-900: #11151b;
+  --color-slate-950: #0b0e12;
+
+  --animate-marquee: marquee var(--marquee-time, 40s) linear infinite;
+  @keyframes marquee {
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  --animate-drift: drift 18s ease-in-out infinite alternate;
+  @keyframes drift {
+    from {
+      transform: translate3d(-8%, -6%, 0) scale(1);
+    }
+    to {
+      transform: translate3d(12%, 10%, 0) scale(1.25);
+    }
+  }
+
+  --animate-pop: pop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.97);
+    }
+  }
+
+  --animate-slide: slide 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  @keyframes slide {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  --animate-float: float 7s ease-in-out infinite alternate;
+  @keyframes float {
+    from {
+      transform: translateY(-9px) rotate(-1deg);
+    }
+    to {
+      transform: translateY(11px) rotate(1.2deg);
+    }
+  }
+}
 
 @layer base {
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: var(--color-mist-100);
+    color: var(--color-brand-950);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ember-500);
+    outline-offset: 2px;
+  }
+}
+
+/* Frosted glass for light and dark surroundings */
+@utility glass {
+  background: linear-gradient(140deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.66));
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 18px 50px -18px rgb(11 14 18 / 0.28);
+  backdrop-filter: blur(18px);
+}
+
+@utility glass-dark {
+  background: linear-gradient(140deg, rgb(11 14 18 / 0.62), rgb(11 14 18 / 0.42));
+  border: 1px solid rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+/* White card of the signed-in pages */
+@utility panel {
+  border-radius: 1.75rem;
+  background-color: #fff;
+  box-shadow: 0 1px 2px rgb(11 14 18 / 0.05);
+}
+
+/* Section titles share one calm, medium-weight style */
+@utility title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.5rem, 5.4vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+@utility btn {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding-inline: 1.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s;
+}
+
+/* A column that scrolls by itself. Its content is rendered twice for a seamless loop. */
+@utility marquee-column {
+  animation: var(--animate-marquee);
+
+  &:hover {
+    animation-play-state: paused;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-column,
+  .animate-drift,
+  .animate-float,
+  .animate-pop,
+  .animate-slide {
+    animation: none;
   }
 }
