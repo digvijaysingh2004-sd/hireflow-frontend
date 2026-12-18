@@ -41,7 +41,7 @@ const Section: React.FC<SectionProps> = ({ title, to, linkLabel, children }) => 
       <Link
         to={to}
         aria-label={linkLabel}
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mist-100 transition-colors hover:bg-brand-950 hover:text-white"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mist-100 transition-colors hover:bg-action hover:text-on-action"
       >
         <ArrowUpRight className="h-5 w-5" />
       </Link>
@@ -51,7 +51,7 @@ const Section: React.FC<SectionProps> = ({ title, to, linkLabel, children }) => 
 );
 
 const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p className="rounded-2xl bg-mist-100 px-5 py-8 text-center text-brand-500">{children}</p>
+  <p className="rounded-2xl bg-mist-100 px-5 py-8 text-center text-ink-500">{children}</p>
 );
 
 const Rows: React.FC = () => (
@@ -98,7 +98,7 @@ export const RecruiterDashboardPage: React.FC = () => {
       count: summary?.hiredCandidates,
       icon: CheckCircle,
       to: '/recruiter/applications',
-      style: 'rounded-[1.75rem] bg-brand-950 text-white',
+      style: 'rounded-[1.75rem] bg-onyx text-white',
     },
   ];
 
@@ -108,7 +108,7 @@ export const RecruiterDashboardPage: React.FC = () => {
         title={`${greeting()}${user?.firstName ? `, ${user.firstName}` : ''}`}
         text={new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
       >
-        <Link to="/recruiter/jobs" className="group btn bg-brand-950 pl-6 pr-1.5 text-white">
+        <Link to="/recruiter/jobs" className="group btn bg-action pl-6 pr-1.5 text-on-action">
           Post a job
           <span className="ml-1 grid h-10 w-10 place-items-center rounded-full bg-ember-500 text-brand-950 transition-transform duration-300 group-hover:rotate-90">
             <Plus className="h-5 w-5" />
@@ -180,7 +180,7 @@ export const RecruiterDashboardPage: React.FC = () => {
                 >
                   <span className="text-[15px]">{readable(stage)}</span>
                   <motion.span
-                    className="block h-4 origin-left rounded-r bg-brand-950"
+                    className="block h-4 origin-left rounded-r bg-action"
                     style={{ width: `${(count / highest) * 100}%` }}
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
@@ -211,7 +211,7 @@ export const RecruiterDashboardPage: React.FC = () => {
                     <DateTile date={start} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{name}</span>
-                      <span className="block truncate text-[15px] text-brand-500">
+                      <span className="block truncate text-[15px] text-ink-500">
                         {start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}, {item.jobTitle}
                       </span>
                     </span>
@@ -221,7 +221,7 @@ export const RecruiterDashboardPage: React.FC = () => {
                         target="_blank"
                         rel="noreferrer"
                         aria-label={`Join the meeting with ${name}`}
-                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mist-100 transition-colors hover:bg-brand-950 hover:text-white"
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mist-100 transition-colors hover:bg-action hover:text-on-action"
                       >
                         <Video className="h-5 w-5" />
                       </a>
@@ -250,9 +250,9 @@ export const RecruiterDashboardPage: React.FC = () => {
                   <Avatar name={name} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{name}</span>
-                    <span className="block truncate text-[15px] text-brand-500">{app.jobTitle}</span>
+                    <span className="block truncate text-[15px] text-ink-500">{app.jobTitle}</span>
                   </span>
-                  <span className="hidden text-[15px] text-brand-500 sm:block">{new Date(app.appliedAtUtc).toLocaleDateString()}</span>
+                  <span className="hidden text-[15px] text-ink-500 sm:block">{new Date(app.appliedAtUtc).toLocaleDateString()}</span>
                   <span className="sm:w-48 sm:text-right">
                     <Badge status={app.status} />
                   </span>

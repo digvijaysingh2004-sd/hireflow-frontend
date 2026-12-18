@@ -5,6 +5,7 @@ import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useAuth } from '../features/auth/hooks/useAuth';
 import { Avatar } from '../components/ui/Avatar';
 import { Logo } from '../components/ui/Logo';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { readable } from '../lib/labels';
 
 /** Frame of all signed-in pages: a floating onyx sidebar, or a top bar with a menu on small screens. */
@@ -61,7 +62,7 @@ export const AppLayout: React.FC = () => {
           to={path}
           aria-current={active ? 'page' : undefined}
           className={`relative flex min-h-12 items-center gap-3.5 rounded-full px-5 font-medium transition-colors ${
-            active ? 'text-brand-950' : 'text-mist-300 hover:text-white'
+            active ? 'text-brand-950' : 'text-fog-300 hover:text-white'
           }`}
         >
           {active && (
@@ -71,7 +72,7 @@ export const AppLayout: React.FC = () => {
               transition={{ type: 'spring', stiffness: 420, damping: 36 }}
             />
           )}
-          <Icon className={`relative h-5 w-5 shrink-0 ${active ? 'text-ember-700' : ''}`} />
+          <Icon className="relative h-5 w-5 shrink-0" />
           <span className="relative">{label}</span>
         </Link>
       );
@@ -83,16 +84,19 @@ export const AppLayout: React.FC = () => {
         <Avatar name={name} className="bg-ember-500 text-brand-950" />
         <span className="min-w-0">
           <span className="block truncate font-medium text-white">{name}</span>
-          <span className="block truncate text-sm text-mist-300">{user?.roles?.map(readable).join(', ')}</span>
+          <span className="block truncate text-sm text-fog-300">{user?.roles?.map(readable).join(', ')}</span>
         </span>
       </div>
-      <button
-        type="button"
-        onClick={logout}
-        className="mt-2.5 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white/8 font-medium text-white transition-colors hover:bg-white hover:text-brand-950"
-      >
-        <LogOut className="h-4 w-4" /> Sign out
-      </button>
+      <div className="mt-2.5 flex gap-2">
+        <button
+          type="button"
+          onClick={logout}
+          className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-white/8 font-medium text-white transition-colors hover:bg-white hover:text-brand-950"
+        >
+          <LogOut className="h-4 w-4" /> Sign out
+        </button>
+        <ThemeToggle className="bg-white/8 text-white hover:bg-white hover:text-brand-950" />
+      </div>
     </div>
   );
 
@@ -112,7 +116,7 @@ export const AppLayout: React.FC = () => {
         />
 
         <aside className="sticky top-0 hidden h-svh w-72 shrink-0 p-3 pr-0 lg:block">
-          <div className="relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-brand-950 p-4">
+          <div className="relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-onyx p-4">
             {glow}
             <Link to="/" aria-label="HireFlow home" className="relative px-2 pb-8 pt-2">
               <Logo light />
@@ -125,7 +129,7 @@ export const AppLayout: React.FC = () => {
         </aside>
 
         <div className="sticky top-0 z-40 p-3 lg:hidden">
-          <div className="flex h-16 items-center justify-between rounded-full pl-4 pr-2 glass">
+          <div className="flex h-16 items-center justify-between rounded-full pl-4 pr-2 glass-bar">
             <Link to="/" aria-label="HireFlow home">
               <Logo />
             </Link>
@@ -134,7 +138,7 @@ export const AppLayout: React.FC = () => {
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((open) => !open)}
-              className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-brand-950 text-white"
+              className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-action text-on-action"
             >
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -147,7 +151,7 @@ export const AppLayout: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -24 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed inset-x-3 bottom-3 top-[5.5rem] z-30 flex flex-col overflow-hidden rounded-[2rem] bg-brand-950 p-4 lg:hidden"
+              className="fixed inset-x-3 bottom-3 top-[5.5rem] z-30 flex flex-col overflow-hidden rounded-[2rem] bg-onyx p-4 lg:hidden"
             >
               {glow}
               <nav aria-label="Mobile" className="relative flex-1 space-y-1 overflow-y-auto text-lg">

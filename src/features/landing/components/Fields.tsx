@@ -17,7 +17,7 @@ export const Fields: React.FC = () => {
 
   return (
     <section className="bg-mist-100 p-2 sm:p-4">
-      <div className="rounded-[2rem] bg-brand-950 px-4 py-20 text-white sm:rounded-[3rem] sm:px-10 sm:py-28">
+      <div className="rounded-[2rem] bg-onyx px-4 py-20 text-white sm:rounded-[3rem] sm:px-10 sm:py-28">
         <div className="mx-auto grid max-w-[88rem] gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
           <div className="flex flex-col justify-between gap-10">
             <h2 className="title">
@@ -59,7 +59,7 @@ export const Fields: React.FC = () => {
                     >
                       {field.name}
                     </span>
-                    <span className="mt-1 block text-brand-300 md:text-right">{field.detail}</span>
+                    <span className="mt-1 block text-ink-300 md:text-right">{field.detail}</span>
                   </span>
                 </Link>
               </li>

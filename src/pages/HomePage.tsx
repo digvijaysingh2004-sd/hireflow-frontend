@@ -42,7 +42,7 @@ export const HomePage: React.FC = () => {
         style={{ scaleX: scrollYProgress }}
         className="fixed inset-x-0 top-0 z-50 h-[3px] origin-left bg-ember-500"
       />
-      <Hero secondary={accountLink} />
+      <Hero secondary={accountLink} openRoles={featuredData?.pagination?.totalCount} />
       <About />
       <Steps />
       <Product />
@@ -54,7 +54,7 @@ export const HomePage: React.FC = () => {
             <h2 className="title">
               <RisingText text="Fresh openings" />
             </h2>
-            <Link to="/jobs" className="group btn self-start bg-brand-950 text-white hover:bg-ember-500 hover:text-brand-950 sm:self-auto">
+            <Link to="/jobs" className="group btn self-start bg-action text-on-action hover:bg-ember-500 hover:text-brand-950 sm:self-auto">
               See all jobs
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
             </Link>
@@ -64,7 +64,7 @@ export const HomePage: React.FC = () => {
             {isLoading ? (
               <div role="status" aria-label="Loading jobs" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {[0, 1, 2].map((i) => (
-                  <div key={i} className="space-y-4 rounded-[2rem] bg-white p-7 motion-safe:animate-pulse">
+                  <div key={i} className="space-y-4 rounded-[2rem] bg-surface p-7 motion-safe:animate-pulse">
                     <div className="h-6 w-3/4 rounded-full bg-mist-200" />
                     <div className="h-4 w-1/2 rounded-full bg-mist-200" />
                     <div className="h-24 rounded-2xl bg-mist-100" />
@@ -72,12 +72,12 @@ export const HomePage: React.FC = () => {
                 ))}
               </div>
             ) : featuredJobs.length === 0 ? (
-              <div className="rounded-[2rem] bg-white px-6 py-16 text-center">
+              <div className="rounded-[2rem] bg-surface px-6 py-16 text-center">
                 <Inbox className="mx-auto mb-4 h-10 w-10 text-ember-700" />
                 <p className="font-display text-2xl font-medium">
                   {isError ? 'The jobs could not be loaded right now.' : 'No open roles at the moment.'}
                 </p>
-                <p className="mt-2 text-lg text-brand-600">
+                <p className="mt-2 text-lg text-ink-600">
                   {isError ? 'Please try again in a minute.' : 'New jobs appear here as soon as they are published.'}
                 </p>
               </div>

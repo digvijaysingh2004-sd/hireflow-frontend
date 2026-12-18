@@ -41,7 +41,7 @@ const Stars: React.FC<{ rating: number; className: string }> = ({ rating, classN
         viewport={{ once: true }}
         transition={{ type: 'spring', stiffness: 320, damping: 14, delay: n * 0.08 }}
       >
-        <Star className={`${className} fill-brand-950/15 text-transparent`} />
+        <Star className={`${className} fill-ink-950/15 text-transparent`} />
         {/* The coloured star is cut off at the rating, so 4.7 shows a partly filled fifth star */}
         <span
           className="absolute inset-y-0 left-0 overflow-hidden"
@@ -62,12 +62,12 @@ const ReviewCard: React.FC<{ review: Review }> = ({ review }) => (
     </div>
     <blockquote className="mt-4 text-lg leading-snug">{review.text}</blockquote>
     <figcaption className="mt-5 flex items-center gap-3">
-      <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-full bg-brand-950 font-display text-lg text-white">
+      <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-full bg-action font-display text-lg text-on-action">
         {review.author.charAt(0)}
       </span>
       <span>
         <span className="block font-semibold leading-tight">{review.author}</span>
-        <span className="text-sm text-brand-600">{review.role}</span>
+        <span className="text-sm text-ink-600">{review.role}</span>
       </span>
     </figcaption>
   </figure>
@@ -138,7 +138,7 @@ export const GoogleReviews: React.FC = () => {
             <h2 className="title">
               <RisingText text="What people say on Google" />
             </h2>
-            {isSample && <p className="mt-5 text-lg text-brand-600">Sample content. Real Google reviews will appear here.</p>}
+            {isSample && <p className="mt-5 text-lg text-ink-600">Sample content. Real Google reviews will appear here.</p>}
             {!isSample && profileUrl && (
               <a
                 href={profileUrl}

@@ -72,7 +72,7 @@ export const RecruiterApplicationsPage: React.FC = () => {
             <Avatar name={name} />
             <div className="min-w-0">
               <span className="block font-medium">{name}</span>
-              {email && email !== name && <span className="block truncate text-brand-500">{email}</span>}
+              {email && email !== name && <span className="block truncate text-ink-500">{email}</span>}
             </div>
           </div>
         );
@@ -82,9 +82,9 @@ export const RecruiterApplicationsPage: React.FC = () => {
       header: 'Job Title',
       accessor: (app) => (
         <div>
-          <span className="font-medium text-brand-950 text-[15px]">{app.jobTitle || 'Job Position'}</span>
+          <span className="font-medium text-ink-950 text-[15px]">{app.jobTitle || 'Job Position'}</span>
           {app.companyName && (
-            <span className="block text-[15px] text-brand-500">{app.companyName}</span>
+            <span className="block text-[15px] text-ink-500">{app.companyName}</span>
           )}
         </div>
       ),
@@ -100,7 +100,7 @@ export const RecruiterApplicationsPage: React.FC = () => {
     {
       header: 'Applied Date',
       accessor: (app) => (
-        <span className="text-[15px] text-brand-500">
+        <span className="text-[15px] text-ink-500">
           {new Date(app.appliedAtUtc).toLocaleDateString()}
         </span>
       ),
@@ -142,7 +142,7 @@ export const RecruiterApplicationsPage: React.FC = () => {
             placeholder="Filter this page by candidate or job..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            leftIcon={<Search className="w-4 h-4 text-brand-500" />}
+            leftIcon={<Search className="w-4 h-4 text-ink-500" />}
           />
         </div>
 

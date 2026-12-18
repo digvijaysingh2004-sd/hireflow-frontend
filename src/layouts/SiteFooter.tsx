@@ -52,7 +52,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ action, large }) => {
           glowY.set(((e.clientY - box.top) / box.height) * 100);
         }}
       >
-        <div className="relative overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[3rem]">
+        <div className="relative overflow-hidden rounded-[2rem] bg-onyx text-white sm:rounded-[3rem]">
           <motion.div aria-hidden="true" style={{ background: glow }} className="absolute inset-0" />
           <div className="relative mx-auto max-w-[92rem] px-5 pt-16 sm:px-12 sm:pt-24">
             {large && (
@@ -73,7 +73,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ action, large }) => {
               </p>
               {GROUPS.map((group) => (
                 <div key={group.title}>
-                  <h2 className="font-sans text-mist-300">{group.title}</h2>
+                  <h2 className="font-sans text-fog-300">{group.title}</h2>
                   <ul className="mt-2">
                     {group.links.map((link) => (
                       <li key={link.to}>
@@ -95,7 +95,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ action, large }) => {
                 <ArrowUp className="h-5 w-5" />
               </button>
             </div>
-            <p className="mt-6 text-sm text-mist-300">© {new Date().getFullYear()} HireFlow</p>
+            <p className="mt-6 text-sm text-fog-300">© {new Date().getFullYear()} HireFlow</p>
           </div>
 
           <motion.p

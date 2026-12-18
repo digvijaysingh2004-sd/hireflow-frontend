@@ -23,11 +23,11 @@ export const Button: React.FC<ButtonProps> = ({
   const baseStyles = 'inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
 
   const variantStyles = {
-    primary: 'bg-brand-950 text-white hover:bg-ember-500 hover:text-brand-950',
-    secondary: 'bg-mist-100 hover:bg-mist-200 text-brand-950',
-    outline: 'border border-mist-300 bg-white hover:bg-mist-100 text-brand-950',
-    danger: 'bg-red-600 hover:bg-red-700 text-white',
-    ghost: 'hover:bg-mist-100 text-brand-700',
+    primary: 'bg-action text-on-action hover:bg-ember-500 hover:text-brand-950',
+    secondary: 'bg-mist-100 hover:bg-mist-200 text-ink-950',
+    outline: 'border border-mist-300 bg-surface hover:bg-mist-100 text-ink-950',
+    danger: 'bg-[#dc2626] hover:bg-[#b91c1c] text-white',
+    ghost: 'hover:bg-mist-100 text-ink-700',
   };
 
   const sizeStyles = {

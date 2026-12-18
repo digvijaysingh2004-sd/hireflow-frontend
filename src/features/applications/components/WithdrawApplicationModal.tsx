@@ -53,7 +53,7 @@ export const WithdrawApplicationModal: React.FC<WithdrawApplicationModalProps> =
         </div>
 
         <div>
-          <label className="block text-[15px] font-medium text-brand-700 mb-1">
+          <label className="block text-[15px] font-medium text-ink-700 mb-1">
             Reason for Withdrawal <span className="text-red-500">*</span>
           </label>
           <textarea
@@ -63,7 +63,7 @@ export const WithdrawApplicationModal: React.FC<WithdrawApplicationModalProps> =
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="e.g., Accepted another offer, Position no longer fits goals..."
-            className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 focus:border-transparent text-brand-950"
+            className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 focus:border-transparent text-ink-950"
           />
         </div>
 

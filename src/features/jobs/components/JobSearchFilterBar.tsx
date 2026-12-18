@@ -45,7 +45,7 @@ export const JobSearchFilterBar: React.FC<JobSearchFilterBarProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-[2rem] p-5 sm:p-7 mb-8 space-y-4">
+    <div className="bg-surface rounded-[2rem] p-5 sm:p-7 mb-8 space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
         <div className="md:col-span-5">
           <Input
@@ -77,7 +77,7 @@ export const JobSearchFilterBar: React.FC<JobSearchFilterBarProps> = ({
         </div>
       </div>
 
-      <div className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="pt-3 border-t border-mist-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Select
           label="Employment Type"
           value={filters.employmentType || ''}

@@ -60,6 +60,8 @@ const fragmentShader = /* glsl */ `
   uniform float uSheen;
   uniform float uShade;
   uniform vec3 uMist;
+  uniform vec3 uPage;
+  uniform vec3 uGlass;
   uniform vec3 uOnyx;
   varying vec2 vPoint;
 
@@ -88,9 +90,9 @@ const fragmentShader = /* glsl */ `
     float rim = smoothstep(-0.035, 0.0, outer) * (0.55 + 0.45 * dot(normalize(vPoint + 0.001), normalize(vec2(-1.0, 1.0))));
     float band = smoothstep(0.22, 0.0, abs(vPoint.x + vPoint.y * 0.6 - uSheen)) * 0.22 * uFrame * 16.0;
 
-    vec3 color = mix(vec3(1.0), photo, hole) + rim * uFrame * 6.0 + band;
+    vec3 color = mix(uGlass, photo, hole) + rim * uFrame * 6.0 + band;
     float solid = mix(0.5, 1.0, hole);
-    color = mix(color, uMist, uFade);
+    color = mix(color, uPage, uFade);
     gl_FragColor = vec4(color, alpha * solid * uOpacity);
     #include <colorspace_fragment>
   }
@@ -101,6 +103,7 @@ export interface PeopleScene {
   setProgress: (progress: number) => void;
   setPointer: (x: number, y: number) => void;
   resize: () => void;
+  setDark: (dark: boolean) => void;
   /** Starts or stops the continuous movement; a stopped scene still follows the scroll. */
   setRunning: (running: boolean) => void;
   dispose: () => void;
@@ -115,6 +118,9 @@ export const createPeopleScene = async (canvas: HTMLCanvasElement, video: HTMLVi
   const camera = new PerspectiveCamera(32, 1, 0.1, 60);
   camera.position.z = 18;
 
+  // Shared by all cards, so that one change recolours the whole ring
+  const page = new Color('#eef1f1');
+  const glass = new Color('#ffffff');
   const geometry = new PlaneGeometry(1, 1, 24, 1);
   const makeCard = (texture: Texture) => {
     texture.colorSpace = SRGBColorSpace;
@@ -139,6 +145,8 @@ export const createPeopleScene = async (canvas: HTMLCanvasElement, video: HTMLVi
         uSheen: { value: 0 },
         uShade: { value: 0 },
         uMist: { value: new Color('#eef1f1') },
+        uPage: { value: page },
+        uGlass: { value: glass },
         uOnyx: { value: new Color('#0b0e12') },
       },
     });
@@ -184,6 +192,9 @@ export const createPeopleScene = async (canvas: HTMLCanvasElement, video: HTMLVi
 
   const render = () => {
     const portrait = camera.aspect < 0.8;
+    // Wide screens get a wider ring with wider cards, so the sides do not stay empty
+    const wide = Math.min(1.45, Math.max(1, camera.aspect / 1.55));
+    const cardWidth = CARD.x * (1 + (wide - 1) * 0.55);
     if (progress <= 0.02) goal = (Math.floor(spin / TURN) + 1) * TURN;
     const turn = mix(spin, goal, ease((progress - 0.02) / 0.34));
     const open = ease((progress - 0.2) / 0.48);
@@ -198,9 +209,10 @@ export const createPeopleScene = async (canvas: HTMLCanvasElement, video: HTMLVi
       const angle = (i / COUNT) * TURN + turn;
       const front = Math.cos(angle);
       const radius = RADIUS * (card === film ? 1 : 1 + open * 1.1);
-      card.position.set(Math.sin(angle) * radius, Math.sin(time * 0.7 + i * 1.7) * 0.08, front * radius);
+      card.position.set(Math.sin(angle) * radius * wide, Math.sin(time * 0.7 + i * 1.7) * 0.08, front * radius);
       card.rotation.set(0, angle, 0);
       const u = card.material.uniforms;
+      u.uSize.value.x = cardWidth;
       u.uColor.value = clamp01((front - 0.72) / 0.22);
       // Cards at the back dissolve into the mist
       u.uFade.value = clamp01((0.25 - front) * 0.62);
@@ -218,7 +230,7 @@ export const createPeopleScene = async (canvas: HTMLCanvasElement, video: HTMLVi
     film.quaternion.copy(startTurn).slerp(straight, open);
     const height = 2 * Math.tan((camera.fov * Math.PI) / 360) * (camera.position.z - end.z) * 1.01;
     const u = film.material.uniforms;
-    u.uSize.value.set(mix(CARD.x, height * camera.aspect, open), mix(CARD.y, height, open));
+    u.uSize.value.set(mix(cardWidth, height * camera.aspect, open), mix(CARD.y, height, open));
     u.uBend.value = 1 - open;
     u.uRadius.value = 0.2 * (1 - open);
     u.uFrame.value = 0.065 * (1 - open);
@@ -277,6 +289,11 @@ export const createPeopleScene = async (canvas: HTMLCanvasElement, video: HTMLVi
       pointer.y = y;
     },
     resize,
+    setDark: (dark) => {
+      page.set(dark ? '#0b0e12' : '#eef1f1');
+      glass.set(dark ? '#46505c' : '#ffffff');
+      if (!running) render();
+    },
     setRunning: (value) => {
       if (value === running) return;
       running = value;

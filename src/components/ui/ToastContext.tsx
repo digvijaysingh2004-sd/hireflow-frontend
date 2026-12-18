@@ -56,18 +56,12 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-center justify-between gap-3 p-4 rounded-xl shadow-lg border text-sm font-medium animate-in slide-in-from-bottom-5 duration-200 ${
-              toast.type === 'success'
-                ? 'bg-emerald-900 text-emerald-50 border-emerald-800'
-                : toast.type === 'error'
-                ? 'bg-red-900 text-red-50 border-red-800'
-                : 'bg-slate-900 text-slate-50 border-slate-800'
-            }`}
+            className="pointer-events-auto flex items-center justify-between gap-3 rounded-3xl border border-white/10 bg-brand-900 p-4 text-[15px] font-medium text-white shadow-2xl animate-pop"
           >
             <div className="flex items-center gap-2.5">
               {toast.type === 'success' && <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />}
               {toast.type === 'error' && <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />}
-              {toast.type === 'info' && <Info className="w-5 h-5 text-brand-400 shrink-0" />}
+              {toast.type === 'info' && <Info className="w-5 h-5 text-ember-400 shrink-0" />}
               <span>{toast.message}</span>
             </div>
             <button

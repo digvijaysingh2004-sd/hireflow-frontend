@@ -37,9 +37,9 @@ export const AuditLogsPage: React.FC = () => {
       header: 'Action Event',
       accessor: (log) => (
         <div>
-          <span className="font-medium text-brand-950 text-[15px] block">{log.action || 'Event Log'}</span>
+          <span className="font-medium text-ink-950 text-[15px] block">{log.action || 'Event Log'}</span>
           {log.correlationId && (
-            <span className="text-[13px] text-brand-500 font-mono block">
+            <span className="text-[13px] text-ink-500 font-mono block">
               Trace: {log.correlationId}
             </span>
           )}
@@ -49,8 +49,8 @@ export const AuditLogsPage: React.FC = () => {
     {
       header: 'Performed By',
       accessor: (log) => (
-        <div className="flex items-center gap-1.5 text-[15px] text-brand-700 font-medium">
-          <User className="w-3.5 h-3.5 text-brand-500" />
+        <div className="flex items-center gap-1.5 text-[15px] text-ink-700 font-medium">
+          <User className="w-3.5 h-3.5 text-ink-500" />
           <span>{getActor(log)}</span>
         </div>
       ),
@@ -58,7 +58,7 @@ export const AuditLogsPage: React.FC = () => {
     {
       header: 'Target Resource',
       accessor: (log) => (
-        <span className="text-[15px] font-mono text-brand-600">
+        <span className="text-[15px] font-mono text-ink-600">
           {log.entityType}: {log.entityId || 'N/A'}
         </span>
       ),
@@ -66,13 +66,13 @@ export const AuditLogsPage: React.FC = () => {
     {
       header: 'IP Address',
       accessor: (log) => (
-        <span className="text-[15px] font-mono text-brand-500">{log.ipAddress || 'Not recorded'}</span>
+        <span className="text-[15px] font-mono text-ink-500">{log.ipAddress || 'Not recorded'}</span>
       ),
     },
     {
       header: 'Time (your time zone)',
       accessor: (log) => (
-        <div className="flex items-center gap-1 text-[15px] text-brand-500">
+        <div className="flex items-center gap-1 text-[15px] text-ink-500">
           <Clock className="w-3.5 h-3.5" />
           <span>
             {new Date(log.createdAtUtc).toLocaleString(undefined, {
@@ -100,7 +100,7 @@ export const AuditLogsPage: React.FC = () => {
             placeholder="Filter this page by action, user, or ID..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            leftIcon={<Search className="w-4 h-4 text-brand-500" />}
+            leftIcon={<Search className="w-4 h-4 text-ink-500" />}
           />
         </div>
       </div>

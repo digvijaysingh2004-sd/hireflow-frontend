@@ -102,8 +102,8 @@ export const UserManagementPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <Avatar name={u.email || 'User'} />
           <div>
-            <span className="font-medium text-brand-950 text-[15px] block">{u.email}</span>
-            <span className="text-sm text-brand-500">ID: {u.id}</span>
+            <span className="font-medium text-ink-950 text-[15px] block">{u.email}</span>
+            <span className="text-sm text-ink-500">ID: {u.id}</span>
           </div>
         </div>
       ),
@@ -136,7 +136,7 @@ export const UserManagementPage: React.FC = () => {
       accessor: (u) => {
         const dateStr = u.createdAtUtc || u.createdAt;
         return (
-          <span className="text-[15px] text-brand-500">
+          <span className="text-[15px] text-ink-500">
             {dateStr ? new Date(dateStr).toLocaleDateString() : 'N/A'}
           </span>
         );
@@ -200,7 +200,7 @@ export const UserManagementPage: React.FC = () => {
               setSearchTerm(e.target.value);
               setPage(1);
             }}
-            leftIcon={<Search className="w-4 h-4 text-brand-500" />}
+            leftIcon={<Search className="w-4 h-4 text-ink-500" />}
           />
         </div>
       </div>
@@ -228,7 +228,7 @@ export const UserManagementPage: React.FC = () => {
           maxWidth="md"
         >
           <form onSubmit={handleSaveRoles} className="space-y-4">
-            <p className="text-[15px] text-brand-500">
+            <p className="text-[15px] text-ink-500">
               Select one or more security roles to grant permissions across the microservices platform.
             </p>
 
@@ -241,16 +241,16 @@ export const UserManagementPage: React.FC = () => {
                     onClick={() => toggleRoleSelection(role)}
                     className={`flex items-center justify-between p-3 rounded-2xl border cursor-pointer transition-all ${
                       isChecked
-                        ? 'bg-brand-50/70 border-brand-300 text-brand-900'
-                        : 'bg-white border-mist-200 text-brand-700 hover:border-mist-300'
+                        ? 'bg-mist-100 border-ember-500 text-ink-900'
+                        : 'bg-surface border-mist-200 text-ink-700 hover:border-mist-300'
                     }`}
                   >
                     <span className="font-medium text-[15px]">{role}</span>
                     <div
                       className={`w-5 h-5 rounded-md flex items-center justify-center border ${
                         isChecked
-                          ? 'bg-brand-600 border-brand-600 text-white'
-                          : 'border-mist-300 bg-white'
+                          ? 'bg-action border-ink-950 text-on-action'
+                          : 'border-mist-300 bg-surface'
                       }`}
                     >
                       {isChecked && <Check className="w-3.5 h-3.5" />}
@@ -291,8 +291,8 @@ export const UserManagementPage: React.FC = () => {
               </div>
             </div>
 
-            <p className="text-[15px] text-brand-600">
-              Are you sure you want to delete user <strong className="text-brand-950 font-medium">{userToDelete.email}</strong>?
+            <p className="text-[15px] text-ink-600">
+              Are you sure you want to delete user <strong className="text-ink-950 font-medium">{userToDelete.email}</strong>?
             </p>
 
             <div className="flex justify-end gap-2 pt-2">

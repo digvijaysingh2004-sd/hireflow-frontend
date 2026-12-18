@@ -59,7 +59,7 @@ export const Modal: React.FC<ModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-brand-950/45 backdrop-blur-sm flex items-center justify-center p-4">
       <div
-        className={`bg-white rounded-[2rem] shadow-2xl w-full ${resolvedWidth} overflow-hidden animate-pop`}
+        className={`bg-surface rounded-[2rem] shadow-2xl w-full ${resolvedWidth} overflow-hidden animate-pop`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4 px-6 pb-2 pt-6">
@@ -67,7 +67,7 @@ export const Modal: React.FC<ModalProps> = ({
           <button
             aria-label="Close"
             onClick={onClose}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mist-100 hover:bg-brand-950 hover:text-white transition-colors cursor-pointer ml-auto"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mist-100 hover:bg-action hover:text-on-action transition-colors cursor-pointer ml-auto"
           >
             <X className="w-5 h-5" />
           </button>

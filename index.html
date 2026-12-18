@@ -6,6 +6,15 @@
     <meta name="theme-color" content="#eef1f1" />
     <meta name="description" content="HireFlow connects candidates and recruiters: find open roles, apply, follow every status change and join scheduled interviews in one place." />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Before the first paint, so that dark mode does not flash white. See src/lib/theme.ts
+      try {
+        if (localStorage.getItem('hireflow_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name="theme-color"]').content = '#0b0e12';
+        }
+      } catch {}
+    </script>
     <title>HireFlow | Find the job, follow every step</title>
   </head>
   <body class="antialiased min-h-screen">

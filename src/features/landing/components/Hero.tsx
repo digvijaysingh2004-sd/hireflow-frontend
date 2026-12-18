@@ -3,22 +3,29 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Pause, Play, Search } from 'lucide-react';
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import type { PeopleScene } from '../peopleScene';
+import { useIsDark } from '../../../lib/theme';
+import { HeroCards } from './HeroCards';
 import { Magnetic } from './Magnetic';
 import { RisingText } from './RisingText';
 import { StatusCard } from './StatusCard';
 
 interface HeroProps {
   secondary: { to: string; label: string };
+  /** Number of published jobs, once known. */
+  openRoles?: number;
 }
 
+const IDEAS = ['React', 'Designer', 'DevOps'];
+
 /** A ring of people in 3D. While it is scrolled, one card comes forward and opens into a full-screen film. */
-export const Hero: React.FC<HeroProps> = ({ secondary }) => {
+export const Hero: React.FC<HeroProps> = ({ secondary, openRoles }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const sceneRef = useRef<PeopleScene | null>(null);
   const navigate = useNavigate();
   const reduced = useReducedMotion();
+  const dark = useIsDark();
   const inView = useInView(sectionRef);
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -82,6 +89,10 @@ export const Hero: React.FC<HeroProps> = ({ secondary }) => {
   }, [smooth]);
 
   useEffect(() => {
+    if (ready) sceneRef.current?.setDark(dark);
+  }, [ready, dark]);
+
+  useEffect(() => {
     const moving = inView && !paused && !reduced;
     if (ready) sceneRef.current?.setRunning(moving);
     // Browsers may refuse to play, e.g. in low power mode; the scene then shows the poster
@@ -104,8 +115,9 @@ export const Hero: React.FC<HeroProps> = ({ secondary }) => {
         />
         <div
           aria-hidden="true"
-          className="absolute -left-[25%] -top-[30%] h-[80vmax] w-[80vmax] animate-drift rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.95),transparent_65%)] [animation-delay:-9s]"
+          className="absolute -left-[25%] -top-[30%] h-[80vmax] w-[80vmax] animate-drift rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.95),transparent_65%)] [animation-delay:-9s] dark:hidden"
         />
+        <div aria-hidden="true" className="absolute inset-0 paper" />
         {!ready && (
           <img
             src="/media/film-poster.webp"
@@ -121,7 +133,7 @@ export const Hero: React.FC<HeroProps> = ({ secondary }) => {
 
         <motion.h1
           style={{ opacity: titleOpacity }}
-          className="absolute inset-x-0 top-[max(13svh,6.25rem)] px-3 text-center font-display text-[min(10.4vw,7svh)] sm:text-[clamp(2.9rem,min(7.6vw,12.5svh),7.5rem)] font-medium leading-[0.98] tracking-[-0.045em] sm:top-[14svh]"
+          className="absolute inset-x-0 top-[max(13svh,6.25rem)] px-3 text-center font-display text-[min(10.4vw,7svh)] sm:text-[clamp(2.9rem,min(7vw,11.4svh),7rem)] font-medium leading-[0.98] tracking-[-0.045em] sm:top-[14svh]"
         >
           <span className="block">
             <RisingText text="Meet the work" delay={0.5} />
@@ -136,6 +148,10 @@ export const Hero: React.FC<HeroProps> = ({ secondary }) => {
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}
         />
+
+        <motion.div style={{ opacity: introOpacity }} className={introHidden ? 'invisible' : ''}>
+          <HeroCards openRoles={openRoles} />
+        </motion.div>
 
         <motion.div
           style={{ opacity: introOpacity, y: reduced ? 0 : panelY }}
@@ -167,15 +183,15 @@ export const Hero: React.FC<HeroProps> = ({ secondary }) => {
             <label htmlFor="hero-search" className="block px-3 pb-2 pt-1 font-medium min-[360px]:text-lg">
               What do you want to do next?
             </label>
-            <div className="flex items-center gap-2 rounded-full bg-white p-1.5 pl-5">
-              <Search className="h-5 w-5 shrink-0 text-brand-500" />
+            <div className="flex items-center gap-2 rounded-full bg-surface p-1.5 pl-5">
+              <Search className="h-5 w-5 shrink-0 text-ink-500" />
               <input
                 id="hero-search"
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Job title or skill"
-                className="h-11 min-w-0 flex-1 bg-transparent text-base outline-hidden placeholder:text-brand-500"
+                className="h-11 min-w-0 flex-1 bg-transparent text-base outline-hidden placeholder:text-ink-500"
               />
               <Magnetic>
                 <button type="submit" className="btn min-h-11 bg-ember-500 px-5 text-brand-950 hover:bg-ember-400">
@@ -183,6 +199,14 @@ export const Hero: React.FC<HeroProps> = ({ secondary }) => {
                 </button>
               </Magnetic>
             </div>
+            <p className="hidden items-center gap-1 px-3 pt-2 text-[15px] lg:flex">
+              <span className="text-ink-500">Try</span>
+              {IDEAS.map((idea) => (
+                <Link key={idea} to={`/jobs?search=${idea}`} className="rounded-full px-3 py-1.5 font-medium transition-colors hover:bg-surface">
+                  {idea}
+                </Link>
+              ))}
+            </p>
             <Link to={secondary.to} className="flex min-h-11 items-center justify-center gap-2 pt-1 font-semibold lg:hidden">
               {secondary.label} <ArrowRight className="h-4 w-4" />
             </Link>
@@ -204,7 +228,7 @@ export const Hero: React.FC<HeroProps> = ({ secondary }) => {
             type="button"
             onClick={() => setPaused((p) => !p)}
             aria-label={paused ? 'Play animation' : 'Pause animation'}
-            className="absolute bottom-52 right-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full glass sm:bottom-auto sm:right-8 sm:top-24"
+            className="absolute bottom-52 right-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full glass sm:bottom-auto sm:right-[max(2rem,calc((100vw-88rem)/2))] sm:top-24"
           >
             {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
           </button>

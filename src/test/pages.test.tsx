@@ -175,6 +175,18 @@ describe('job detail', () => {
   });
 });
 
+describe('theme', () => {
+  it('switches to dark mode, remembers it, and switches back', () => {
+    open('/login');
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
+    expect(document.documentElement).toHaveClass('dark');
+    expect(localStorage.getItem('hireflow_theme')).toBe('dark');
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
+    expect(document.documentElement).not.toHaveClass('dark');
+    expect(localStorage.getItem('hireflow_theme')).toBe('light');
+  });
+});
+
 describe('recruiter pages', () => {
   it('dashboard shows the numbers from the API', async () => {
     open('/recruiter/dashboard', 'Recruiter');

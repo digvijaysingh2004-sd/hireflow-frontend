@@ -8,8 +8,8 @@ export const RequireAuth: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-600"></div>
+      <div className="min-h-screen flex items-center justify-center bg-mist-100">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ink-950"></div>
       </div>
     );
   }

@@ -133,7 +133,7 @@ export const VerifyOtpPage: React.FC = () => {
           type="button"
           onClick={handleResend}
           disabled={isResending || resendCooldown > 0}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold hover:text-ember-700 disabled:text-brand-500"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold hover:text-ember-700 disabled:text-ink-500"
         >
           <RefreshCw className={`h-4 w-4 ${isResending ? 'animate-spin' : ''}`} />
           {isResending ? 'Sending...' : resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend OTP Code'}

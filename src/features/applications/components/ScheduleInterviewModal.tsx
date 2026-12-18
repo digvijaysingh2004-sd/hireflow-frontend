@@ -87,13 +87,13 @@ export const ScheduleInterviewModal: React.FC<ScheduleInterviewModalProps> = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Schedule Candidate Interview" maxWidth="max-w-lg">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="p-3 bg-brand-50 rounded-2xl text-[15px] text-brand-900 border border-brand-100 font-medium">
+        <div className="p-3 bg-mist-100 rounded-2xl text-[15px] text-ink-900 border border-mist-200 font-medium">
           Scheduling interview for: <span className="font-medium">{candidateLabel}</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[15px] font-medium text-brand-700 mb-1">
+            <label className="block text-[15px] font-medium text-ink-700 mb-1">
               Start Time <span className="text-red-500">*</span>
             </label>
             <input
@@ -101,12 +101,12 @@ export const ScheduleInterviewModal: React.FC<ScheduleInterviewModalProps> = ({
               required
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
-              className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-brand-950"
+              className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-ink-950"
             />
           </div>
 
           <div>
-            <label className="block text-[15px] font-medium text-brand-700 mb-1">
+            <label className="block text-[15px] font-medium text-ink-700 mb-1">
               End Time <span className="text-red-500">*</span>
             </label>
             <input
@@ -114,7 +114,7 @@ export const ScheduleInterviewModal: React.FC<ScheduleInterviewModalProps> = ({
               required
               value={endTime}
               onChange={(e) => setEndTime(e.target.value)}
-              className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-brand-950"
+              className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-ink-950"
             />
           </div>
         </div>
@@ -129,7 +129,7 @@ export const ScheduleInterviewModal: React.FC<ScheduleInterviewModalProps> = ({
         />
 
         <div>
-          <label className="block text-[15px] font-medium text-brand-700 mb-1">
+          <label className="block text-[15px] font-medium text-ink-700 mb-1">
             Notes / Instructions for Candidate
           </label>
           <textarea
@@ -138,7 +138,7 @@ export const ScheduleInterviewModal: React.FC<ScheduleInterviewModalProps> = ({
             placeholder="Technical round with the platform team. Please have your IDE ready for live coding..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-brand-950"
+            className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-ink-950"
           />
         </div>
 

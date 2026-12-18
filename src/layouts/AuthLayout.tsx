@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck, Video } from 'lucide-react';
 import { motion, MotionConfig, MotionValue, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import { Logo } from '../components/ui/Logo';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { SilkVideo } from '../features/landing/components/SilkVideo';
 import { StatusCard } from '../features/landing/components/StatusCard';
 
@@ -60,7 +61,7 @@ export const AuthLayout: React.FC = () => {
         />
         <div
           aria-hidden="true"
-          className="absolute -bottom-[40%] right-[5%] h-[65vmax] w-[65vmax] animate-drift rounded-full bg-[radial-gradient(circle,rgb(255_255_255),transparent_66%)] [animation-delay:-10s]"
+          className="absolute -bottom-[40%] right-[5%] h-[65vmax] w-[65vmax] animate-drift rounded-full bg-[radial-gradient(circle,rgb(255_255_255),transparent_66%)] dark:hidden [animation-delay:-10s]"
         />
 
         <aside aria-hidden="true" className="absolute inset-x-0 top-0 h-[46svh] lg:sticky lg:h-svh lg:p-4">
@@ -78,12 +79,12 @@ export const AuthLayout: React.FC = () => {
               </Floating>
               <Floating x={x} y={y} depth={-40} delay={0.6} className="right-[12%] top-[52%]">
                 <div className="flex items-center gap-4 rounded-3xl p-4 pr-6 glass-dark">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-ember-500">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-ember-500 text-brand-950">
                     <Video className="h-5 w-5" />
                   </span>
                   <span className="text-white">
                     <span className="block font-semibold">Interview at 14:00</span>
-                    <span className="flex items-center gap-1.5 text-sm text-mist-200">
+                    <span className="flex items-center gap-1.5 text-sm text-fog-200">
                       <CalendarCheck className="h-4 w-4" /> Example
                     </span>
                   </span>
@@ -108,9 +109,12 @@ export const AuthLayout: React.FC = () => {
             <Link to="/" aria-label="HireFlow home">
               <Logo />
             </Link>
-            <Link to="/" className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-white/80 px-5 font-medium">
-              <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> Home
-            </Link>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <Link to="/" className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-surface/80 px-5 font-medium">
+                <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> Home
+              </Link>
+            </div>
           </div>
           <main className="grid flex-1 grid-cols-[minmax(0,1fr)] place-items-center py-6">
             <motion.div

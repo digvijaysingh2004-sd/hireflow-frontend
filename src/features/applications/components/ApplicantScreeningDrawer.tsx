@@ -83,11 +83,11 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
           <div className="p-4 bg-mist-100 rounded-2xl border border-transparent space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
-                <User className="w-5 h-5 text-brand-600" />
-                <span className="font-medium text-brand-950 text-base">
+                <User className="w-5 h-5 text-ink-600" />
+                <span className="font-medium text-ink-950 text-base">
                   {candidate.name}
                   {candidate.email && candidate.email !== candidate.name && (
-                    <span className="block text-[15px] font-normal text-brand-500">{candidate.email}</span>
+                    <span className="block text-[15px] font-normal text-ink-500">{candidate.email}</span>
                   )}
                 </span>
               </div>
@@ -96,13 +96,13 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
               </Badge>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[15px] text-brand-600">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[15px] text-ink-600">
               <div className="flex items-center gap-1.5">
-                <Briefcase className="w-4 h-4 text-brand-500" />
+                <Briefcase className="w-4 h-4 text-ink-500" />
                 <span>Job: {application.jobTitle || 'N/A'}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-brand-500" />
+                <Calendar className="w-4 h-4 text-ink-500" />
                 <span>Applied: {new Date(application.appliedAtUtc).toLocaleDateString()}</span>
               </div>
             </div>
@@ -110,34 +110,34 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
 
           {/* Resume & Documents */}
           <div className="space-y-2">
-            <h4 className="text-[15px] font-medium text-brand-500">
+            <h4 className="text-[15px] font-medium text-ink-500">
               Submitted Documents
             </h4>
-            <div className="p-4 bg-white rounded-2xl border border-mist-200 shadow-2xs space-y-2">
+            <div className="p-4 bg-surface rounded-2xl border border-mist-200 shadow-2xs space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-brand-600" />
-                  <span className="text-[15px] font-medium text-brand-950">Resume / CV</span>
+                  <FileText className="w-4 h-4 text-ink-600" />
+                  <span className="text-[15px] font-medium text-ink-950">Resume / CV</span>
                 </div>
                 {resumeHref ? (
                   <a
                     href={resumeHref}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[15px] font-medium text-brand-600 hover:underline"
+                    className="inline-flex items-center gap-1 text-[15px] font-medium text-ink-600 hover:underline"
                   >
                     <span>View Resume</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 ) : (
-                  <span className="text-[15px] text-brand-500 italic">No document link attached</span>
+                  <span className="text-[15px] text-ink-500 italic">No document link attached</span>
                 )}
               </div>
 
               {application.coverNote && (
                 <div className="pt-2 border-t border-mist-200">
-                  <span className="text-[15px] font-medium text-brand-500 block mb-1">Cover Note</span>
-                  <div className="p-3 bg-mist-100 rounded-2xl text-[15px] text-brand-700 max-h-40 overflow-y-auto leading-relaxed">
+                  <span className="text-[15px] font-medium text-ink-500 block mb-1">Cover Note</span>
+                  <div className="p-3 bg-mist-100 rounded-2xl text-[15px] text-ink-700 max-h-40 overflow-y-auto leading-relaxed">
                     {application.coverNote}
                   </div>
                 </div>
@@ -146,10 +146,10 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
           </div>
 
           {/* Quick Action: Schedule Interview */}
-          <div className="p-4 bg-brand-50/60 rounded-2xl border border-brand-100 flex items-center justify-between gap-3">
+          <div className="p-4 bg-mist-100 rounded-2xl border border-mist-200 flex items-center justify-between gap-3">
             <div>
-              <h4 className="font-medium text-brand-950 text-[15px]">Schedule Candidate Interview</h4>
-              <p className="text-[15px] text-brand-600 mt-0.5">
+              <h4 className="font-medium text-ink-950 text-[15px]">Schedule Candidate Interview</h4>
+              <p className="text-[15px] text-ink-600 mt-0.5">
                 Set date, time, and video meeting details for technical or HR screening.
               </p>
             </div>
@@ -166,12 +166,12 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
 
           {/* Update Application Status */}
           <form onSubmit={handleStatusChange} className="space-y-3 pt-2 border-t border-mist-200">
-            <h4 className="text-[15px] font-medium text-brand-500">
+            <h4 className="text-[15px] font-medium text-ink-500">
               Transition Status
             </h4>
 
             {isFinal && (
-              <p className="text-[15px] text-brand-500">
+              <p className="text-[15px] text-ink-500">
                 This application is {application.status.toLowerCase()} and can no longer be changed.
               </p>
             )}
@@ -193,7 +193,7 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
             />
 
             <div>
-              <label className="block text-[15px] font-medium text-brand-700 mb-1">
+              <label className="block text-[15px] font-medium text-ink-700 mb-1">
                 Note (the candidate can see this)
               </label>
               <textarea
@@ -202,7 +202,7 @@ export const ApplicantScreeningDrawer: React.FC<ApplicantScreeningDrawerProps> =
                 placeholder="Reason for status change, or feedback for the candidate..."
                 value={statusNote}
                 onChange={(e) => setStatusNote(e.target.value)}
-                className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-brand-950"
+                className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-ink-950"
               />
             </div>
 

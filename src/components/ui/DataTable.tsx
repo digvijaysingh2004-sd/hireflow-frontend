@@ -69,7 +69,7 @@ export function DataTable<T>({
     <div className="overflow-hidden panel">
       <div className="overflow-x-auto">
         <table className="block w-full text-left xl:table">
-          <thead className="hidden border-b border-mist-200 text-[15px] text-brand-500 xl:table-header-group">
+          <thead className="hidden border-b border-mist-200 text-[15px] text-ink-500 xl:table-header-group">
             <tr>
               {columns.map((col, idx) => (
                 <th key={idx} className={`whitespace-nowrap px-4 py-4 font-medium ${col.header === 'Actions' ? 'text-right' : ''} first:pl-7 last:pr-7 ${col.className || ''}`}>
@@ -81,7 +81,7 @@ export function DataTable<T>({
           <tbody className="block divide-y divide-mist-200 xl:table-row-group">
             {data.length === 0 ? (
               <tr className="block xl:table-row">
-                <td colSpan={columns.length} className="block px-6 py-16 text-center text-brand-500 xl:table-cell">
+                <td colSpan={columns.length} className="block px-6 py-16 text-center text-ink-500 xl:table-cell">
                   <Inbox className="w-8 h-8 mx-auto mb-2 opacity-50" />
                   <p className="text-lg">{emptyMessage}</p>
                 </td>
@@ -102,7 +102,7 @@ export function DataTable<T>({
                       <td
                         key={colIdx}
                         data-label={col.header}
-                        className={`flex items-center justify-between gap-4 py-1.5 text-[15px] before:shrink-0 before:text-brand-500 before:content-[attr(data-label)] first:before:hidden last:before:hidden sm:max-xl:last:col-span-2 xl:table-cell xl:px-4 xl:py-4 xl:before:hidden xl:first:pl-7 xl:last:pr-7 ${col.className || ''}`}
+                        className={`flex items-center justify-between gap-4 py-1.5 text-[15px] before:shrink-0 before:text-ink-500 before:content-[attr(data-label)] first:before:hidden last:before:hidden sm:max-xl:last:col-span-2 xl:table-cell xl:px-4 xl:py-4 xl:before:hidden xl:first:pl-7 xl:last:pr-7 ${col.className || ''}`}
                       >
                         {col.cell
                           ? col.cell(row)

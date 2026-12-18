@@ -40,7 +40,7 @@ const PhotoCard: React.FC<(typeof AUDIENCE)[number]> = ({ title, text, image, to
       <span className="absolute inset-x-3 bottom-3 flex items-center gap-4 rounded-3xl p-4 pl-5 glass-dark">
         <span className="min-w-0 flex-1">
           <span className="block font-display text-2xl font-medium">{title}</span>
-          <span className="block text-[15px] text-mist-200">{text}</span>
+          <span className="block text-[15px] text-fog-200">{text}</span>
         </span>
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-brand-950 transition-all duration-500 group-hover:rotate-90 group-hover:bg-ember-500">
           <Plus className="h-5 w-5" />

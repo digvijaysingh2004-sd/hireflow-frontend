@@ -71,7 +71,7 @@ export const CandidateApplicationsPage: React.FC = () => {
             placeholder="Filter this page by job or company..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            leftIcon={<Search className="w-4 h-4 text-brand-500" />}
+            leftIcon={<Search className="w-4 h-4 text-ink-500" />}
           />
         </div>
 
@@ -100,8 +100,8 @@ export const CandidateApplicationsPage: React.FC = () => {
       {/* Applications List */}
       {isLoading ? (
         <div className="p-12 panel text-center space-y-3">
-          <div className="w-8 h-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-[15px] text-brand-500 font-medium">Fetching your application history...</p>
+          <div className="w-8 h-8 border-4 border-ink-950 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-[15px] text-ink-500 font-medium">Fetching your application history...</p>
         </div>
       ) : isError ? (
         <div className="bg-red-50 p-6 rounded-2xl border border-red-200 text-center space-y-3">
@@ -114,12 +114,12 @@ export const CandidateApplicationsPage: React.FC = () => {
         </div>
       ) : filteredApplications.length === 0 ? (
         <div className="p-12 panel text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-mist-100 flex items-center justify-center mx-auto text-brand-500">
+          <div className="w-12 h-12 rounded-full bg-mist-100 flex items-center justify-center mx-auto text-ink-500">
             <FileText className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-lg font-medium text-brand-950">No applications found</h3>
-            <p className="text-[15px] text-brand-500 mt-1 max-w-md mx-auto">
+            <h3 className="text-lg font-medium text-ink-950">No applications found</h3>
+            <p className="text-[15px] text-ink-500 mt-1 max-w-md mx-auto">
               {searchTerm || statusFilter !== 'ALL'
                 ? 'Try adjusting your search criteria or status filter.'
                 : 'You have not submitted any job applications yet.'}
@@ -148,7 +148,7 @@ export const CandidateApplicationsPage: React.FC = () => {
                   </Badge>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-brand-500">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-ink-500">
                   {app.companyName && <span>{app.companyName}</span>}
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5" />

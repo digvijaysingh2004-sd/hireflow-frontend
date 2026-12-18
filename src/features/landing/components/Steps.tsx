@@ -37,7 +37,7 @@ export const Steps: React.FC = () => {
                 />
                 <span className="absolute inset-0 bg-linear-to-t from-brand-950/85 via-brand-950/35 to-brand-950/10" />
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                  <span className={`font-display text-lg ${active ? 'text-ember-300' : 'text-mist-200'}`}>Step {i + 1}</span>
+                  <span className={`font-display text-lg ${active ? 'text-ember-300' : 'text-fog-200'}`}>Step {i + 1}</span>
                   <h3 className={`font-medium leading-tight tracking-tight ${active ? 'text-3xl lg:text-4xl' : 'text-xl'}`}>
                     {/* The button covers the whole panel */}
                     <button
@@ -50,7 +50,7 @@ export const Steps: React.FC = () => {
                       {step.title}
                     </button>
                   </h3>
-                  {active && <p className="mt-2 max-w-md text-lg leading-snug text-mist-100">{step.text}</p>}
+                  {active && <p className="mt-2 max-w-md text-lg leading-snug text-fog-100">{step.text}</p>}
                 </div>
               </li>
             );

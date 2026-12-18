@@ -53,7 +53,7 @@ export const CloseJobModal: React.FC<CloseJobModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-[15px] font-medium text-brand-700 mb-1">
+          <label className="block text-[15px] font-medium text-ink-700 mb-1">
             Reason for Closing <span className="text-red-500">*</span>
           </label>
           <textarea
@@ -62,7 +62,7 @@ export const CloseJobModal: React.FC<CloseJobModalProps> = ({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="e.g., Position filled, Hiring freeze, Requirements updated..."
-            className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-brand-950"
+            className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-ink-950"
           />
         </div>
 

@@ -18,14 +18,14 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className="w-full space-y-1">
         {label && (
-          <label htmlFor={selectId} className="block text-sm font-medium text-brand-700">
+          <label htmlFor={selectId} className="block text-sm font-medium text-ink-700">
             {label}
           </label>
         )}
         <select
           id={selectId}
           ref={ref}
-          className={`block h-12 w-full rounded-2xl border bg-white text-base px-4 ${
+          className={`block h-12 w-full rounded-2xl border bg-surface text-base px-4 ${
             error ? 'border-red-300 focus:ring-red-500' : 'border-mist-300 focus:ring-ember-500 focus:border-ember-500'
           } focus:outline-hidden focus:ring-1 disabled:bg-mist-100 ${className}`}
           {...props}

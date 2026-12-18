@@ -30,7 +30,7 @@ const ApplicantCount: React.FC<{ jobId: string }> = ({ jobId }) => {
     queryFn: () => jobsApi.getJobStatistics(jobId),
   });
   return (
-    <span className="font-medium text-brand-950 text-[15px]">{data?.totalApplications ?? '–'}</span>
+    <span className="font-medium text-ink-950 text-[15px]">{data?.totalApplications ?? '–'}</span>
   );
 };
 
@@ -95,11 +95,11 @@ export const RecruiterJobsPage: React.FC = () => {
         <div>
           <Link
             to={`/jobs/${job.id}`}
-            className="font-medium text-brand-950 hover:text-brand-600 transition-colors"
+            className="font-medium text-ink-950 hover:text-ember-700 transition-colors"
           >
             {job.title}
           </Link>
-          <div className="flex items-center gap-2 text-[15px] text-brand-500 mt-0.5">
+          <div className="flex items-center gap-2 text-[15px] text-ink-500 mt-0.5">
             {[job.department, job.location, job.workMode].filter(Boolean).join(' • ')}
           </div>
         </div>
@@ -131,7 +131,7 @@ export const RecruiterJobsPage: React.FC = () => {
     {
       header: 'Created Date',
       accessor: (job) => (
-        <span className="text-[15px] text-brand-500">
+        <span className="text-[15px] text-ink-500">
           {new Date(job.createdAtUtc).toLocaleDateString()}
         </span>
       ),
@@ -211,7 +211,7 @@ export const RecruiterJobsPage: React.FC = () => {
               setSearchTerm(e.target.value);
               setPage(1);
             }}
-            leftIcon={<Search className="w-4 h-4 text-brand-500" />}
+            leftIcon={<Search className="w-4 h-4 text-ink-500" />}
           />
         </div>
 

@@ -35,13 +35,13 @@ export const Drawer: React.FC<DrawerProps> = ({ isOpen, onClose, title, children
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex sm:pl-10">
-        <div className={`w-screen ${size === 'lg' ? 'max-w-2xl' : 'max-w-md'} bg-white shadow-2xl flex flex-col animate-slide sm:rounded-l-[2rem]`}>
+        <div className={`w-screen ${size === 'lg' ? 'max-w-2xl' : 'max-w-md'} bg-surface shadow-2xl flex flex-col animate-slide sm:rounded-l-[2rem]`}>
           <div className="px-6 pb-2 pt-6 flex items-center justify-between">
             {title && <h3 className="text-2xl font-medium tracking-tight">{title}</h3>}
             <button
               aria-label="Close"
               onClick={onClose}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mist-100 hover:bg-brand-950 hover:text-white cursor-pointer ml-auto"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mist-100 hover:bg-action hover:text-on-action cursor-pointer ml-auto"
             >
               <X className="w-5 h-5" />
             </button>

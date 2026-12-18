@@ -25,16 +25,16 @@ export const AuthField = React.forwardRef<HTMLInputElement, AuthFieldProps>(
           {hint}
         </div>
         <div
-          className={`flex h-13 items-center gap-3 rounded-2xl border bg-white/85 pl-4 transition-shadow focus-within:border-ember-500 focus-within:ring-4 focus-within:ring-ember-500/20 ${error ? 'border-red-500' : 'border-brand-950/15'}`}
+          className={`flex h-13 items-center gap-3 rounded-2xl border bg-surface/85 pl-4 transition-shadow focus-within:border-ember-500 focus-within:ring-4 focus-within:ring-ember-500/20 ${error ? 'border-red-500' : 'border-ink-950/15'}`}
         >
-          {icon && <span className="shrink-0 text-brand-500 [&_svg]:h-5 [&_svg]:w-5">{icon}</span>}
+          {icon && <span className="shrink-0 text-ink-500 [&_svg]:h-5 [&_svg]:w-5">{icon}</span>}
           <input
             ref={ref}
             id={id}
             type={isPassword && visible ? 'text' : type}
             aria-invalid={!!error}
             aria-describedby={error ? `${id}-error` : undefined}
-            className={`h-full min-w-0 flex-1 rounded-2xl bg-transparent pr-4 text-base outline-hidden placeholder:text-brand-400 ${className}`}
+            className={`h-full min-w-0 flex-1 rounded-2xl bg-transparent pr-4 text-base outline-hidden placeholder:text-ink-400 ${className}`}
             {...props}
           />
           {isPassword && (
@@ -42,7 +42,7 @@ export const AuthField = React.forwardRef<HTMLInputElement, AuthFieldProps>(
               type="button"
               onClick={() => setVisible((v) => !v)}
               aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-              className="-ml-3 grid h-full w-12 shrink-0 cursor-pointer place-items-center text-brand-500 hover:text-brand-950"
+              className="-ml-3 grid h-full w-12 shrink-0 cursor-pointer place-items-center text-ink-500 hover:text-ink-950"
             >
               {visible ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>

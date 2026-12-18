@@ -119,14 +119,14 @@ export const CreateJobModal: React.FC<CreateJobModalProps> = ({
         {/* Company Selector */}
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-[15px] font-medium text-brand-700">
+            <label className="block text-[15px] font-medium text-ink-700">
               Hiring Company <span className="text-red-500">*</span>
             </label>
             {companies.length > 0 && (
               <button
                 type="button"
                 onClick={() => setIsCreatingNewCompany(!isCreatingNewCompany)}
-                className="text-[15px] text-brand-600 hover:text-brand-700 font-medium cursor-pointer"
+                className="text-[15px] text-ink-600 hover:text-ember-700 font-medium cursor-pointer"
               >
                 {isCreatingNewCompany ? 'Select Existing Company' : '+ Add New Company'}
               </button>
@@ -244,7 +244,7 @@ export const CreateJobModal: React.FC<CreateJobModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-[15px] font-medium text-brand-700 mb-1">
+          <label className="block text-[15px] font-medium text-ink-700 mb-1">
             Job Description <span className="text-red-500">*</span>
           </label>
           <textarea
@@ -253,12 +253,12 @@ export const CreateJobModal: React.FC<CreateJobModalProps> = ({
             placeholder="Provide a detailed description of responsibilities, team structure..."
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-            className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-brand-950"
+            className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-ink-950"
           />
         </div>
 
         <div>
-          <label className="block text-[15px] font-medium text-brand-700 mb-1">
+          <label className="block text-[15px] font-medium text-ink-700 mb-1">
             Requirements & Qualifications
           </label>
           <textarea
@@ -266,7 +266,7 @@ export const CreateJobModal: React.FC<CreateJobModalProps> = ({
             placeholder="Key technical skills, years of experience, certifications..."
             value={formData.requirements}
             onChange={(e) => setFormData({ ...formData, requirements: e.target.value })}
-            className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-brand-950"
+            className="w-full px-3 py-2 text-[15px] border border-mist-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-ember-500 text-ink-950"
           />
         </div>
 

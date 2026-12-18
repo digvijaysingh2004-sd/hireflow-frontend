@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { Logo } from '../components/ui/Logo';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 
 const NAV = [
   { to: '/', label: 'Home' },
@@ -17,27 +18,13 @@ interface SiteHeaderProps {
   onSignOut: () => void;
 }
 
-/** A floating glass bar that steps aside while scrolling down and returns when scrolling up. */
+/** A floating glass bar that always stays at the top of the page. */
 export const SiteHeader: React.FC<SiteHeaderProps> = ({ isAuthenticated, dashboardPath, onSignOut }) => {
   const { pathname, hash } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
 
   useEffect(() => setMenuOpen(false), [pathname, hash]);
-
-  useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const now = window.scrollY;
-      // Small movements are ignored so that the bar does not flicker
-      if (Math.abs(now - last) < 8) return;
-      setHidden(now > last && now > 240);
-      last = now;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -58,13 +45,10 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isAuthenticated, dashboa
 
   return (
     <MotionConfig reducedMotion="user">
-      <motion.header
-        className="fixed inset-x-0 top-3 z-40 px-3 sm:top-5 sm:px-6"
-        animate={{ y: hidden && !menuOpen ? '-160%' : 0 }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        onFocus={() => setHidden(false)}
-      >
-        <div className="mx-auto flex h-16 max-w-[88rem] items-center justify-between rounded-full pl-4 pr-2 glass">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
+        {/* What scrolls under the bar softens before it reaches the edge of the screen */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-28 backdrop-blur-md [mask-image:linear-gradient(black_35%,transparent)]" />
+        <div className="pointer-events-auto relative mx-auto flex h-16 max-w-[88rem] items-center justify-between rounded-full pl-4 pr-2 glass-bar">
           <Link to="/" aria-label="HireFlow home">
             <Logo />
           </Link>
@@ -81,7 +65,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isAuthenticated, dashboa
                 {marked === item.to && (
                   <motion.span
                     layoutId="nav-pill"
-                    className="absolute inset-0 rounded-full bg-white shadow-sm"
+                    className="absolute inset-0 rounded-full bg-surface shadow-sm"
                     transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                   />
                 )}
@@ -91,6 +75,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isAuthenticated, dashboa
           </nav>
 
           <div className="hidden items-center gap-1 lg:flex">
+            <ThemeToggle />
             {isAuthenticated ? (
               <button type="button" onClick={onSignOut} className="min-h-11 cursor-pointer px-5 font-medium hover:text-ember-700">
                 Sign out
@@ -100,7 +85,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isAuthenticated, dashboa
                 Sign in
               </Link>
             )}
-            <Link to={account.to} className="group btn min-h-12 bg-brand-950 pl-6 pr-1.5 text-white">
+            <Link to={account.to} className="group btn min-h-12 bg-action pl-6 pr-1.5 text-on-action">
               {account.label}
               <span className="ml-1 grid h-9 w-9 place-items-center rounded-full bg-ember-500 text-brand-950 transition-transform duration-300 group-hover:-rotate-45">
                 <ArrowRight className="h-4 w-4" />
@@ -108,20 +93,23 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isAuthenticated, dashboa
             </Link>
           </div>
 
-          <button
-            type="button"
-            className="relative z-10 grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-brand-950 lg:hidden"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <span aria-hidden="true" className="relative h-3 w-5">
-              <span className={`absolute left-0 h-0.5 w-5 rounded bg-white transition-all duration-300 ${menuOpen ? 'top-[5px] rotate-45' : 'top-0'}`} />
-              <span className={`absolute left-0 h-0.5 w-5 rounded bg-white transition-all duration-300 ${menuOpen ? 'top-[5px] -rotate-45' : 'top-[10px]'}`} />
-            </span>
-          </button>
+          <div className="flex items-center gap-2 lg:hidden">
+            <ThemeToggle />
+            <button
+              type="button"
+              className="relative z-10 grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-action"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span aria-hidden="true" className="relative h-3 w-5">
+                <span className={`absolute left-0 h-0.5 w-5 rounded bg-on-action transition-all duration-300 ${menuOpen ? 'top-[5px] rotate-45' : 'top-0'}`} />
+                <span className={`absolute left-0 h-0.5 w-5 rounded bg-on-action transition-all duration-300 ${menuOpen ? 'top-[5px] -rotate-45' : 'top-[10px]'}`} />
+              </span>
+            </button>
+          </div>
         </div>
-      </motion.header>
+      </header>
 
       <AnimatePresence>
         {menuOpen && (
@@ -165,7 +153,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isAuthenticated, dashboa
                   Sign in
                 </Link>
               )}
-              <Link to={account.to} className="btn bg-brand-950 px-3 text-white">
+              <Link to={account.to} className="btn bg-action px-3 text-on-action">
                 {account.label}
               </Link>
             </div>

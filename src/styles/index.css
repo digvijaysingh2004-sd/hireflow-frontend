@@ -2,6 +2,8 @@
 @import "@fontsource-variable/funnel-display";
 @import "@fontsource-variable/funnel-sans";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: 'Funnel Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Funnel Display Variable', 'Funnel Sans Variable', system-ui, sans-serif;
@@ -32,9 +34,22 @@
   --color-ember-500: #ff7a1a;
   --color-ember-700: #ad4300;
 
-  --color-slate-800: #1c222b;
-  --color-slate-900: #11151b;
-  --color-slate-950: #0b0e12;
+  /* Roles that change with the theme, next to `mist`. `brand` and `fog` stay the same in both. */
+  --color-surface: #fff;
+  --color-onyx: #0b0e12;
+  --color-action: #0b0e12;
+  --color-on-action: #fff;
+  --color-ink-400: #7b8894;
+  --color-ink-500: #566270;
+  --color-ink-600: #29313c;
+  --color-ink-700: #1c222b;
+  --color-ink-900: #11151b;
+  --color-ink-950: #0b0e12;
+
+  /* Light text on onyx and on photos */
+  --color-fog-100: #eef1f1;
+  --color-fog-200: #e0e5e6;
+  --color-fog-300: #cbd3d5;
 
   --animate-marquee: marquee var(--marquee-time, 40s) linear infinite;
   @keyframes marquee {
@@ -79,10 +94,55 @@
   }
 }
 
+.dark {
+  color-scheme: dark;
+
+  --color-mist-50: #0e1217;
+  --color-mist-100: #0b0e12;
+  --color-mist-200: #1f262f;
+  --color-mist-300: #323c47;
+
+  --color-surface: #151a21;
+  --color-onyx: #151a21;
+  --color-action: #eef1f1;
+  --color-on-action: #0b0e12;
+  --color-ink-400: #84909b;
+  --color-ink-500: #a0abb5;
+  --color-ink-600: #c0c8ce;
+  --color-ink-700: #d3d9dd;
+  --color-ink-900: #eef1f1;
+  --color-ink-950: #f4f6f6;
+
+  --color-ember-200: #5a3213;
+  --color-ember-700: #ff9a45;
+  --color-red-50: #35181b;
+  --color-red-200: #5c272b;
+  --color-red-300: #7f3237;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-red-900: #fecaca;
+  --color-emerald-50: #10291f;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-900: #a7f3d0;
+  --color-amber-50: #33240d;
+  --color-amber-200: #5f4413;
+  --color-amber-600: #fbbf24;
+  --color-amber-800: #fde68a;
+}
+
+/* The new theme grows over the old one; see lib/theme.ts */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @layer base {
   body {
     background-color: var(--color-mist-100);
-    color: var(--color-brand-950);
+    color: var(--color-ink-950);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -107,6 +167,40 @@
     inset 0 1px 0 rgb(255 255 255 / 0.9),
     0 18px 50px -18px rgb(11 14 18 / 0.28);
   backdrop-filter: blur(18px);
+
+  .dark & {
+    background: linear-gradient(140deg, rgb(27 33 41 / 0.84), rgb(14 18 23 / 0.7));
+    border-color: rgb(255 255 255 / 0.12);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 18px 50px -18px rgb(0 0 0 / 0.6);
+  }
+}
+
+/* More see-through than `glass`, for the bars that stay above the moving page */
+@utility glass-bar {
+  background: rgb(255 255 255 / 0.62);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: 0 12px 40px -20px rgb(11 14 18 / 0.35);
+  backdrop-filter: blur(22px) saturate(1.5);
+
+  .dark & {
+    background: rgb(17 21 27 / 0.66);
+    border-color: rgb(255 255 255 / 0.12);
+  }
+}
+
+/* Fine drawing-paper lines that fade out towards the edges */
+@utility paper {
+  --line: rgb(11 14 18 / 0.055);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, black 30%, transparent);
+
+  .dark & {
+    --line: rgb(255 255 255 / 0.06);
+  }
 }
 
 @utility glass-dark {
@@ -119,7 +213,7 @@
 /* White card of the signed-in pages */
 @utility panel {
   border-radius: 1.75rem;
-  background-color: #fff;
+  background-color: var(--color-surface);
   box-shadow: 0 1px 2px rgb(11 14 18 / 0.05);
 }
 

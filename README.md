@@ -66,7 +66,8 @@
 
 ## 🎬 Landing Page
 
-- **Colours and fonts**: `src/styles/index.css` (`mist`, `brand` = onyx, and `ember` scales, used by the whole app).
+- **Colours and fonts**: `src/styles/index.css` (`mist`, `brand` = onyx, and `ember` scales, used by the whole app). The `.dark` block holds the dark mode values; use `surface`, `ink`, `action` and `onyx` for anything that must change with the theme.
+- **Dark mode**: `src/lib/theme.ts`. Light is the default, and the choice is remembered in the browser.
 - **Google reviews**: `src/features/landing/reviews.ts`. It ships with labelled samples; paste real reviews, set `profileUrl`, then set `isSample` to `false`.
 - **3D opening**: `src/features/landing/peopleScene.ts` (Three.js, loaded only on the home page; lowers its resolution on slow devices).
 - **Account pages**: `src/layouts/AuthLayout.tsx`, full screen without the site header and footer.

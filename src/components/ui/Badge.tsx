@@ -39,24 +39,24 @@ export const Badge: React.FC<BadgeProps> = ({
   const resolvedVariant = (variant || status || 'default') as StatusVariant;
 
   const styleMap: Record<StatusVariant, string> = {
-    Draft: 'bg-mist-100 text-brand-700',
+    Draft: 'bg-mist-100 text-ink-700',
     Published: 'bg-emerald-50 text-emerald-700',
     Closed: 'bg-red-50 text-red-700',
-    Submitted: 'bg-mist-100 text-brand-700',
+    Submitted: 'bg-mist-100 text-ink-700',
     UnderReview: 'bg-ember-200/60 text-ember-700',
     Shortlisted: 'bg-ember-200/60 text-ember-700',
-    InterviewScheduled: 'bg-brand-950 text-white',
-    Offered: 'bg-brand-950 text-white',
+    InterviewScheduled: 'bg-action text-on-action',
+    Offered: 'bg-action text-on-action',
     Hired: 'bg-emerald-50 text-emerald-700',
     Rejected: 'bg-red-50 text-red-700',
-    Withdrawn: 'bg-mist-100 text-brand-700',
+    Withdrawn: 'bg-mist-100 text-ink-700',
 
     success: 'bg-emerald-50 text-emerald-700',
     danger: 'bg-red-50 text-red-700',
     warning: 'bg-ember-200/60 text-ember-700',
-    primary: 'bg-brand-950 text-white',
-    info: 'bg-mist-100 text-brand-700',
-    default: 'bg-mist-100 text-brand-700',
+    primary: 'bg-action text-on-action',
+    info: 'bg-mist-100 text-ink-700',
+    default: 'bg-mist-100 text-ink-700',
   };
 
   const sizeMap = {

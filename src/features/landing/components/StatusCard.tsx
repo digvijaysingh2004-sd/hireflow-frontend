@@ -22,7 +22,7 @@ export const StatusCard: React.FC<{ className?: string }> = ({ className = '' })
               animate={{ backgroundColor: i <= step ? '#ff7a1a' : 'rgb(128 140 150 / 0.35)', scale: i === step ? 1.25 : 1 }}
               transition={{ type: 'spring', stiffness: 400, damping: 20 }}
             >
-              {i <= step && <Check className="h-3 w-3 text-brand-950" strokeWidth={3.5} />}
+              {i <= step && <Check className="h-3 w-3 text-ink-950" strokeWidth={3.5} />}
             </motion.span>
             <span className={`transition-opacity ${i <= step ? 'font-semibold' : 'opacity-65'}`}>{stage}</span>
           </li>

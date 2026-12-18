@@ -30,7 +30,7 @@ const PipelineBoard: React.FC = () => {
     <div ref={ref} aria-hidden="true" className="grid grid-cols-3 gap-2 sm:gap-4">
       <LayoutGroup>
         {COLUMNS.map((column, c) => (
-          <div key={column} className="min-h-[19rem] min-w-0 rounded-3xl bg-white/45 p-2 sm:min-h-[22rem] sm:p-3">
+          <div key={column} className="min-h-[19rem] min-w-0 rounded-3xl bg-surface/45 p-2 dark:bg-white/5 sm:min-h-[22rem] sm:p-3">
             <p className="mb-3 px-1.5 pt-1 text-sm font-semibold sm:text-base">{column}</p>
             <div className="space-y-2">
               {PEOPLE.map(
@@ -40,12 +40,12 @@ const PipelineBoard: React.FC = () => {
                       key={person.name}
                       layoutId={person.name}
                       transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-                      className="flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-sm sm:flex-row sm:items-center sm:p-2.5"
+                      className="flex flex-col gap-2 rounded-2xl bg-surface p-2 shadow-sm dark:bg-brand-700 sm:flex-row sm:items-center sm:p-2.5"
                     >
                       <img src={`/media/people/${person.photo}.webp`} alt="" loading="lazy" className="h-10 w-10 rounded-xl object-cover" />
                       <span className="min-w-0">
                         <span className="block font-semibold leading-tight">{person.name}</span>
-                        <span className="block text-[13px] text-brand-500">{person.role}</span>
+                        <span className="block text-[13px] text-ink-500">{person.role}</span>
                       </span>
                     </motion.div>
                   )
@@ -71,7 +71,7 @@ const OtpPreview: React.FC = () => {
         {OTP.map((digit, i) => (
           <div
             key={i}
-            className={`grid h-14 place-items-center rounded-2xl bg-white font-display text-2xl font-medium ring-2 transition-shadow ${i < typed ? 'ring-ember-500' : 'ring-transparent'}`}
+            className={`grid h-14 place-items-center rounded-2xl bg-surface font-display text-2xl font-medium ring-2 transition-shadow ${i < typed ? 'ring-ember-500' : 'ring-transparent'}`}
           >
             <motion.span animate={{ scale: i < typed ? 1 : 0 }} transition={{ type: 'spring', stiffness: 500, damping: 22 }}>
               {digit}
@@ -104,7 +104,7 @@ const InterviewPreview: React.FC = () => {
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
               />
             )}
-            <span className={`relative transition-colors ${i === picked ? 'text-brand-950' : ''}`}>{slot}</span>
+            <span className={`relative transition-colors ${i === picked ? 'text-ink-950' : ''}`}>{slot}</span>
           </div>
         ))}
       </div>
@@ -160,11 +160,11 @@ export const Product: React.FC = () => (
         </Reveal>
         <Reveal from="right" delay={0.2}>
           <Tilt className="h-full rounded-[2rem]" strength={8}>
-            <article className="flex h-full flex-col justify-between gap-8 rounded-[2rem] bg-brand-950 p-5 text-white sm:p-7">
+            <article className="flex h-full flex-col justify-between gap-8 rounded-[2rem] bg-onyx p-5 text-white sm:p-7">
               <InterviewPreview />
               <div>
                 <h3 className="text-2xl font-medium tracking-tight">Interviews in one place</h3>
-                <p className="mt-2 text-lg leading-snug text-mist-300">Time, notes and meeting link, even after a reschedule.</p>
+                <p className="mt-2 text-lg leading-snug text-fog-300">Time, notes and meeting link, even after a reschedule.</p>
               </div>
             </article>
           </Tilt>

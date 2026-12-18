@@ -74,8 +74,8 @@ export const RecruiterInterviewsPage: React.FC = () => {
       header: 'Job',
       accessor: (item) => (
         <div>
-          <span className="font-medium text-brand-950 text-[15px] block">{item.jobTitle}</span>
-          <span className="text-[15px] text-brand-500">{item.companyName}</span>
+          <span className="font-medium text-ink-950 text-[15px] block">{item.jobTitle}</span>
+          <span className="text-[15px] text-ink-500">{item.companyName}</span>
         </div>
       ),
     },
@@ -85,8 +85,8 @@ export const RecruiterInterviewsPage: React.FC = () => {
         const { name, email } = getCandidate(item);
         return (
           <div className="text-[15px]">
-            <span className="font-medium text-brand-950 block">{name}</span>
-            {email && email !== name && <span className="text-brand-500">{email}</span>}
+            <span className="font-medium text-ink-950 block">{name}</span>
+            {email && email !== name && <span className="text-ink-500">{email}</span>}
           </div>
         );
       },
@@ -98,10 +98,10 @@ export const RecruiterInterviewsPage: React.FC = () => {
         const end = new Date(item.endsAtUtc);
         return (
           <div className="text-[15px] space-y-0.5">
-            <span className="font-medium text-brand-950 block">
+            <span className="font-medium text-ink-950 block">
               {start.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
             </span>
-            <span className="text-brand-500 block">
+            <span className="text-ink-500 block">
               {start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} -{' '}
               {end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
@@ -125,7 +125,7 @@ export const RecruiterInterviewsPage: React.FC = () => {
               <ExternalLink className="w-3 h-3" />
             </a>
           ) : (
-            <span className="text-[15px] text-brand-500 italic">No link</span>
+            <span className="text-[15px] text-ink-500 italic">No link</span>
           )}
         </div>
       ),
@@ -188,7 +188,7 @@ export const RecruiterInterviewsPage: React.FC = () => {
             placeholder="Filter this page by job or candidate..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            leftIcon={<Search className="w-4 h-4 text-brand-500" />}
+            leftIcon={<Search className="w-4 h-4 text-ink-500" />}
           />
         </div>
 
