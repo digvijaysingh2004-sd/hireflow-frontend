@@ -45,12 +45,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <>
-      <AuthHeading title="Sign In">
-        New here?{' '}
-        <Link to="/register" className={authLink}>
-          Create a candidate account
-        </Link>
-      </AuthHeading>
+      <AuthHeading title="Welcome back">Sign in to pick up where you left off.</AuthHeading>
 
       {(serverError || error) && (
         <AuthNotice kind="error">
@@ -91,6 +86,13 @@ export const LoginPage: React.FC = () => {
           Sign In
         </AuthSubmit>
       </form>
+
+      <p className="mt-6">
+        New here?{' '}
+        <Link to="/register" className={authLink}>
+          Create a candidate account
+        </Link>
+      </p>
     </>
   );
 };

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Briefcase, FileText, Calendar, UserCheck, Users, LayoutGrid, Shield, LogOut, Menu, X } from 'lucide-react';
+import { Briefcase, FileText, Calendar, UserCheck, Users, LayoutGrid, Shield, LogOut, Menu, X, House, ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useAuth } from '../features/auth/hooks/useAuth';
 import { Avatar } from '../components/ui/Avatar';
@@ -78,6 +78,17 @@ export const AppLayout: React.FC = () => {
       );
     });
 
+  const home = (
+    <Link
+      to="/"
+      className="group relative mb-3 flex min-h-12 items-center gap-3.5 rounded-full border border-white/15 px-5 font-medium text-white transition-colors hover:bg-white hover:text-brand-950"
+    >
+      <House className="h-5 w-5 shrink-0" />
+      <span className="flex-1">Back to home</span>
+      <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+    </Link>
+  );
+
   const account = (
     <div className="relative rounded-3xl bg-white/8 p-2.5">
       <div className="flex items-center gap-3">
@@ -124,6 +135,7 @@ export const AppLayout: React.FC = () => {
             <nav aria-label="Main" className="relative flex-1 space-y-1 overflow-y-auto">
               {links('side')}
             </nav>
+            {home}
             {account}
           </div>
         </aside>
@@ -157,6 +169,7 @@ export const AppLayout: React.FC = () => {
               <nav aria-label="Mobile" className="relative flex-1 space-y-1 overflow-y-auto text-lg">
                 {links('menu')}
               </nav>
+              {home}
               {account}
             </motion.div>
           )}

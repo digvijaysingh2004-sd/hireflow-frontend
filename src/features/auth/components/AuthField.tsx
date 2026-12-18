@@ -25,7 +25,7 @@ export const AuthField = React.forwardRef<HTMLInputElement, AuthFieldProps>(
           {hint}
         </div>
         <div
-          className={`flex h-13 items-center gap-3 rounded-2xl border bg-surface/85 pl-4 transition-shadow focus-within:border-ember-500 focus-within:ring-4 focus-within:ring-ember-500/20 ${error ? 'border-red-500' : 'border-ink-950/15'}`}
+          className={`flex h-14 items-center gap-3 rounded-2xl border bg-surface pl-4 transition-[border-color,box-shadow] duration-300 focus-within:border-ember-500 focus-within:ring-4 focus-within:ring-ember-500/20 ${error ? 'border-red-500' : 'border-mist-300 hover:border-ink-400'}`}
         >
           {icon && <span className="shrink-0 text-ink-500 [&_svg]:h-5 [&_svg]:w-5">{icon}</span>}
           <input

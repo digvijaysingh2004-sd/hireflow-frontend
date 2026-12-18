@@ -14,7 +14,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job }) => {
   const company = job.companyName || 'Company not specified';
 
   return (
-    <article className="group relative flex flex-col justify-between rounded-[2rem] bg-surface p-6 transition-shadow duration-500 hover:shadow-[0_30px_60px_-25px_rgb(11_14_18/0.35)] sm:p-7">
+    <article className="group relative flex min-w-0 flex-col justify-between rounded-[2rem] bg-surface p-6 transition-shadow duration-500 hover:shadow-[0_30px_60px_-25px_rgb(11_14_18/0.35)] sm:p-7">
       <div>
         <div className="flex items-center justify-between gap-4">
           <span className="flex min-w-0 items-center gap-3">
@@ -29,7 +29,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job }) => {
           <Badge status={job.status} />
         </div>
 
-        <h3 className="mt-6 text-2xl font-medium leading-tight tracking-tight">
+        <h3 className="mt-6 text-2xl font-medium leading-tight tracking-tight wrap-anywhere">
           {/* The link covers the whole card */}
           <Link to={`/jobs/${job.id}`} className="after:absolute after:inset-0 after:rounded-[2rem]">
             {job.title}

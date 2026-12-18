@@ -296,7 +296,7 @@ describe('candidate pages', () => {
     open('/candidate/applications', 'Candidate');
     await screen.findByText('Backend Engineer');
     fireEvent.click(screen.getByRole('button', { name: /sign out/i }));
-    await screen.findByRole('heading', { name: 'Sign In' });
+    await screen.findByRole('heading', { name: 'Welcome back' });
     expect(queryClient.getQueryCache().findAll({ queryKey: ['my-applications'] })).toHaveLength(0);
   });
 });

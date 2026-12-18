@@ -62,7 +62,7 @@ export const HomePage: React.FC = () => {
 
           <div className="mt-12">
             {isLoading ? (
-              <div role="status" aria-label="Loading jobs" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div role="status" aria-label="Loading jobs" className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {[0, 1, 2].map((i) => (
                   <div key={i} className="space-y-4 rounded-[2rem] bg-surface p-7 motion-safe:animate-pulse">
                     <div className="h-6 w-3/4 rounded-full bg-mist-200" />
@@ -82,10 +82,10 @@ export const HomePage: React.FC = () => {
                 </p>
               </div>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {featuredJobs.map((job, i) => (
-                  <Reveal key={job.id} delay={i * 0.1} className="grid">
-                    <Tilt className="grid rounded-[2rem]">
+                  <Reveal key={job.id} delay={i * 0.1} className="grid grid-cols-1">
+                    <Tilt className="grid grid-cols-1 rounded-[2rem]">
                       <JobCard job={job} />
                     </Tilt>
                   </Reveal>

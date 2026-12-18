@@ -157,6 +157,15 @@
     outline: 2px solid var(--color-ember-500);
     outline-offset: 2px;
   }
+
+  /* Browsers paint autofilled fields blue or yellow; cut that colour away and keep our own text colour */
+  input:autofill,
+  textarea:autofill,
+  select:autofill {
+    background-clip: text;
+    -webkit-text-fill-color: var(--color-ink-950);
+    caret-color: var(--color-ink-950);
+  }
 }
 
 /* Frosted glass for light and dark surroundings */
@@ -208,6 +217,29 @@
   border: 1px solid rgb(255 255 255 / 0.16);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
   backdrop-filter: blur(18px) saturate(1.4);
+}
+
+/* The parts of an account page come in one after the other */
+@utility stagger {
+  & > :not(form),
+  & > form > * {
+    animation: pop 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  & > form > :nth-child(1) {
+    animation-delay: 0.08s;
+  }
+  & > form > :nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  & > form > :nth-child(3) {
+    animation-delay: 0.22s;
+  }
+  & > form > :nth-child(n + 4) {
+    animation-delay: 0.29s;
+  }
+  & > form ~ * {
+    animation-delay: 0.36s;
+  }
 }
 
 /* White card of the signed-in pages */
@@ -264,7 +296,9 @@
   .animate-drift,
   .animate-float,
   .animate-pop,
-  .animate-slide {
-    animation: none;
+  .animate-slide,
+  .stagger > *,
+  .stagger > form > * {
+    animation: none !important;
   }
 }
