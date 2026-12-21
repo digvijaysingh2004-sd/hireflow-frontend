@@ -4,6 +4,9 @@ import { motion, useReducedMotion } from 'motion/react';
 // Once per visit: going back to the home page must not play it again
 let played = false;
 
+/** True while the curtain still has to play, so the page can start its own animations after it. */
+export const introWillPlay = () => !played;
+
 /** A short onyx curtain with the name, which lifts to reveal the page. */
 export const Intro: React.FC = () => {
   const reduced = useReducedMotion();

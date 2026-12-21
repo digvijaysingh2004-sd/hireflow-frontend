@@ -153,12 +153,13 @@ describe('home page', () => {
     expect(screen.getByText(/sample content/i)).toBeInTheDocument();
   });
 
-  it('has a phone menu that opens and closes', async () => {
+  it('has a bar of icons for phones with every main link and sign in', () => {
     open('/');
-    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
-    expect(screen.getByRole('navigation', { name: 'Mobile' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Close menu' }));
-    await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Mobile' })).not.toBeInTheDocument());
+    const bar = screen.getByRole('navigation', { name: 'Phone' });
+    for (const name of ['Home', 'Find jobs', 'How it works', 'Reviews', 'Sign in']) {
+      expect(within(bar).getByRole('link', { name })).toBeInTheDocument();
+    }
+    expect(within(bar).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   });
 });
 

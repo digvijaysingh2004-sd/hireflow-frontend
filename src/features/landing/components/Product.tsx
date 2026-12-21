@@ -1,8 +1,7 @@
 import React, { useRef } from 'react';
 import { CalendarCheck, MailCheck, Video } from 'lucide-react';
 import { LayoutGroup, motion } from 'motion/react';
-import { Reveal } from './Reveal';
-import { RisingText } from './RisingText';
+import { LightWords } from './TextEffects';
 import { Tilt } from './Tilt';
 import { useCycle } from '../useCycle';
 
@@ -117,6 +116,22 @@ const InterviewPreview: React.FC = () => {
   );
 };
 
+/** Leans back in 3D and stands up straight once it comes into view, then stays. */
+const FlipUp: React.FC<{ children: React.ReactNode; className?: string; lag?: number }> = ({ children, className = '', lag = 0 }) => (
+  <div className={`perspective-[1400px] ${className}`}>
+    <motion.div
+      initial={{ rotateX: 14, y: 90, opacity: 0 }}
+      whileInView={{ rotateX: 0, y: 0, opacity: 1 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: lag }}
+      style={{ transformOrigin: '50% 100%' }}
+      className="h-full"
+    >
+      {children}
+    </motion.div>
+  </div>
+);
+
 export const Product: React.FC = () => (
   <section className="relative overflow-clip bg-mist-100 py-24 sm:py-36">
     <div
@@ -126,15 +141,13 @@ export const Product: React.FC = () => (
     <div className="relative mx-auto max-w-[92rem] px-4 sm:px-8">
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <h2 className="max-w-4xl title">
-          <RisingText text="Nobody wonders what happens next" />
+          <LightWords text="Nobody wonders what happens next" />
         </h2>
-        <Reveal from="right">
-          <p className="max-w-sm text-lg leading-snug">How HireFlow looks at work. Names and times are examples.</p>
-        </Reveal>
+        <p className="max-w-sm text-lg leading-snug">How HireFlow looks at work. Names and times are examples.</p>
       </div>
 
       <div className="mt-14 grid gap-4 lg:grid-cols-[1.65fr_1fr] lg:gap-6">
-        <Reveal className="lg:row-span-2">
+        <FlipUp className="lg:row-span-2">
           <Tilt className="h-full rounded-[2rem]" strength={5}>
             <article className="flex h-full flex-col justify-between gap-10 rounded-[2rem] p-4 glass sm:p-8">
               <PipelineBoard />
@@ -146,8 +159,8 @@ export const Product: React.FC = () => (
               </div>
             </article>
           </Tilt>
-        </Reveal>
-        <Reveal from="right" delay={0.1}>
+        </FlipUp>
+        <FlipUp lag={0.12}>
           <Tilt className="h-full rounded-[2rem]" strength={8}>
             <article className="flex h-full flex-col justify-between gap-8 rounded-[2rem] p-5 glass sm:p-7">
               <OtpPreview />
@@ -157,8 +170,8 @@ export const Product: React.FC = () => (
               </div>
             </article>
           </Tilt>
-        </Reveal>
-        <Reveal from="right" delay={0.2}>
+        </FlipUp>
+        <FlipUp lag={0.24}>
           <Tilt className="h-full rounded-[2rem]" strength={8}>
             <article className="flex h-full flex-col justify-between gap-8 rounded-[2rem] bg-onyx p-5 text-white sm:p-7">
               <InterviewPreview />
@@ -168,7 +181,7 @@ export const Product: React.FC = () => (
               </div>
             </article>
           </Tilt>
-        </Reveal>
+        </FlipUp>
       </div>
     </div>
   </section>

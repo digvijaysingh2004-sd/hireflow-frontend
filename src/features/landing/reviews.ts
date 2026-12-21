@@ -1,14 +1,16 @@
 export interface Review {
   author: string;
   role: string;
+  /** Reviewer's photo, e.g. '/media/reviews/name.webp'. Without one, the first letter of the name is shown. */
+  photo?: string;
   rating: 1 | 2 | 3 | 4 | 5;
   text: string;
 }
 
 /**
  * These are SAMPLES, not real Google reviews, and the page says so while `isSample` is true.
- * To go live: paste your real reviews here, set `profileUrl` to your Google Business Profile
- * link, and set `isSample` to false.
+ * To go live: paste your real reviews here (with `photo` for each reviewer's picture), set
+ * `profileUrl` to your Google Business Profile link, and set `isSample` to false.
  */
 export const googleReviews: { isSample: boolean; profileUrl: string | null; items: Review[] } = {
   isSample: true,

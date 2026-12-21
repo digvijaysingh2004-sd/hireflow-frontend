@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { Reveal } from './Reveal';
-import { RisingText } from './RisingText';
+import { motion } from 'motion/react';
+import { WipeText } from './TextEffects';
 
 const FIELDS = [
   { search: 'Backend', name: 'Backend', detail: 'C#, .NET, PostgreSQL, microservices', image: 'backend', focus: 'object-[42%_50%]' },
@@ -22,17 +22,21 @@ export const Fields: React.FC = () => (
       <div className="relative mx-auto max-w-[88rem]">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <h2 className="title">
-            <RisingText text="Pick your field" />
+            <WipeText text="Pick your field" />
           </h2>
-          <Reveal from="right">
-            <p className="max-w-sm text-lg leading-snug text-fog-300">Start with the work you know best and see the roles that match it.</p>
-          </Reveal>
+          <p className="max-w-sm text-lg leading-snug text-fog-300">Start with the work you know best and see the roles that match it.</p>
         </div>
 
         <ul className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-8 lg:mt-20 lg:grid-cols-4">
           {FIELDS.map(({ search, name, detail, image, focus }, i) => (
             <li key={name} className={i % 2 ? 'lg:mt-14' : ''}>
-              <Reveal delay={i * 0.1}>
+              {/* The arch opens from the bottom like a window blind, and the photo settles inside it */}
+              <motion.div
+                initial="closed"
+                whileInView="open"
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ delayChildren: i * 0.12 }}
+              >
                 <Link to={`/jobs?search=${search}`} className="group block rounded-t-[11rem] rounded-b-3xl outline-offset-8">
                   <span className="relative block p-2 sm:p-3">
                     {/* The thin arch around the photo lights up */}
@@ -40,14 +44,21 @@ export const Fields: React.FC = () => (
                       aria-hidden="true"
                       className="absolute inset-0 rounded-t-[11rem] rounded-b-[2rem] border border-white/25 transition-colors duration-500 group-hover:border-ember-500 group-focus-visible:border-ember-500"
                     />
-                    <span className="block h-56 overflow-hidden rounded-t-[11rem] rounded-b-[1.4rem] bg-brand-800 sm:h-96 lg:h-[27rem]">
-                      <img
+                    <motion.span
+                      variants={{
+                        closed: { clipPath: 'inset(100% 0% 0% 0%)' },
+                        open: { clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 1.3, ease: [0.76, 0, 0.24, 1] } },
+                      }}
+                      className="block h-56 overflow-hidden rounded-t-[11rem] rounded-b-[1.4rem] bg-brand-800 sm:h-96 lg:h-[27rem]"
+                    >
+                      <motion.img
+                        variants={{ closed: { scale: 1.4 }, open: { scale: 1, transition: { duration: 1.8, ease: [0.16, 1, 0.3, 1] } } }}
                         src={`/media/photos/${image}.webp`}
                         alt=""
                         loading="lazy"
                         className={`h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 ${focus}`}
                       />
-                    </span>
+                    </motion.span>
                   </span>
                   <span className="mt-6 flex items-center justify-between gap-2">
                     <span className="font-display text-2xl font-medium tracking-[-0.03em] sm:text-4xl">{name}</span>
@@ -57,7 +68,7 @@ export const Fields: React.FC = () => (
                   </span>
                   <span className="mt-2 block max-w-64 leading-snug text-fog-300 sm:text-lg">{detail}</span>
                 </Link>
-              </Reveal>
+              </motion.div>
             </li>
           ))}
         </ul>

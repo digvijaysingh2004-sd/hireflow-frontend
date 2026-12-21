@@ -3,7 +3,7 @@ import { Star } from 'lucide-react';
 import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { googleReviews, Review } from '../reviews';
 import { Reveal } from './Reveal';
-import { RisingText } from './RisingText';
+import { BlurWords } from './TextEffects';
 import { SilkVideo } from './SilkVideo';
 
 const { items, isSample, profileUrl } = googleReviews;
@@ -62,9 +62,13 @@ const ReviewCard: React.FC<{ review: Review }> = ({ review }) => (
     </div>
     <blockquote className="mt-4 text-lg leading-snug">{review.text}</blockquote>
     <figcaption className="mt-5 flex items-center gap-3">
-      <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-full bg-action font-display text-lg text-on-action">
-        {review.author.charAt(0)}
-      </span>
+      {review.photo ? (
+        <img src={review.photo} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-full object-cover" />
+      ) : (
+        <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-action font-display text-lg text-on-action">
+          {review.author.charAt(0)}
+        </span>
+      )}
       <span>
         <span className="block font-semibold leading-tight">{review.author}</span>
         <span className="text-sm text-ink-600">{review.role}</span>
@@ -111,7 +115,7 @@ const AverageRating: React.FC = () => {
 
   return (
     <div ref={ref} className="flex flex-wrap items-end gap-x-6 gap-y-3">
-      <span aria-hidden="true" className="font-display text-[clamp(7rem,14vw,13rem)] font-medium leading-[0.78] tracking-[-0.06em] tabular-nums">
+      <span aria-hidden="true" className="font-serif text-[clamp(8rem,16vw,15rem)] leading-[0.78] tracking-[-0.03em] tabular-nums">
         {value.toFixed(1)}
       </span>
       <div>
@@ -136,7 +140,7 @@ export const GoogleReviews: React.FC = () => {
         <div className="flex flex-col justify-between gap-12">
           <div>
             <h2 className="title">
-              <RisingText text="What people say on Google" />
+              <BlurWords text="What people say on Google" />
             </h2>
             {isSample && <p className="mt-5 text-lg text-ink-600">Sample content. Real Google reviews will appear here.</p>}
             {!isSample && profileUrl && (

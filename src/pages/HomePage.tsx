@@ -4,7 +4,6 @@ import { ArrowRight, Inbox } from 'lucide-react';
 import { motion, MotionConfig, useScroll } from 'motion/react';
 import { useJobsQuery } from '../features/jobs/hooks/useJobsQuery';
 import { JobCard } from '../features/jobs/components/JobCard';
-import { useAuth } from '../features/auth/hooks/useAuth';
 import { Intro } from '../features/landing/components/Intro';
 import { Hero } from '../features/landing/components/Hero';
 import { About } from '../features/landing/components/About';
@@ -12,13 +11,14 @@ import { Steps } from '../features/landing/components/Steps';
 import { Product } from '../features/landing/components/Product';
 import { Fields } from '../features/landing/components/Fields';
 import { GoogleReviews } from '../features/landing/components/GoogleReviews';
-import { Reveal } from '../features/landing/components/Reveal';
-import { RisingText } from '../features/landing/components/RisingText';
+import { SkillsBand } from '../features/landing/components/SkillsBand';
+import { ForTeams } from '../features/landing/components/ForTeams';
+import { Faq } from '../features/landing/components/Faq';
+import { MaskLines } from '../features/landing/components/TextEffects';
 import { Tilt } from '../features/landing/components/Tilt';
 import { useSmoothScroll } from '../features/landing/useSmoothScroll';
 
 export const HomePage: React.FC = () => {
-  const { isAuthenticated, user } = useAuth();
   const { data: featuredData, isLoading, isError } = useJobsQuery({
     page: 1,
     pageSize: 3,
@@ -29,10 +29,6 @@ export const HomePage: React.FC = () => {
   useSmoothScroll();
 
   const featuredJobs = featuredData?.data || [];
-  const isRecruiter = user?.roles?.some((r) => r === 'Recruiter' || r === 'Admin' || r === 'HiringManager');
-  const accountLink = isAuthenticated
-    ? { to: isRecruiter ? '/recruiter/dashboard' : '/candidate/applications', label: 'Go to dashboard' }
-    : { to: '/register', label: 'Create free account' };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -42,19 +38,23 @@ export const HomePage: React.FC = () => {
         style={{ scaleX: scrollYProgress }}
         className="fixed inset-x-0 top-0 z-50 h-[3px] origin-left bg-ember-500"
       />
-      <Hero secondary={accountLink} openRoles={featuredData?.pagination?.totalCount} />
+      <Hero openRoles={featuredData?.pagination?.totalCount} />
       <About />
       <Steps />
+      <SkillsBand />
       <Product />
       <Fields />
 
-      <section className="bg-mist-100 py-24 sm:py-36">
+      <section className="bg-mist-50 py-24 sm:py-36">
         <div className="mx-auto max-w-[92rem] px-4 sm:px-8">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <h2 className="title">
-              <RisingText text="Fresh openings" />
+              <MaskLines lines={['Fresh openings']} />
             </h2>
-            <Link to="/jobs" className="group btn self-start bg-action text-on-action hover:bg-ember-500 hover:text-brand-950 sm:self-auto">
+            <Link
+              to="/jobs"
+              className="group inline-flex min-h-11 items-center gap-2 self-start text-lg font-semibold underline decoration-ink-950/20 underline-offset-8 transition-colors hover:decoration-ember-500 sm:self-auto"
+            >
               See all jobs
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
             </Link>
@@ -84,11 +84,19 @@ export const HomePage: React.FC = () => {
             ) : (
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {featuredJobs.map((job, i) => (
-                  <Reveal key={job.id} delay={i * 0.1} className="grid grid-cols-1">
+                  // Rise into focus one after the other
+                  <motion.div
+                    key={job.id}
+                    initial={{ opacity: 0, y: 70, filter: 'blur(10px)' }}
+                    whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: i * 0.12 }}
+                    className="grid grid-cols-1"
+                  >
                     <Tilt className="grid grid-cols-1 rounded-[2rem]">
                       <JobCard job={job} />
                     </Tilt>
-                  </Reveal>
+                  </motion.div>
                 ))}
               </div>
             )}
@@ -96,7 +104,9 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
+      <ForTeams />
       <GoogleReviews />
+      <Faq />
     </MotionConfig>
   );
 };

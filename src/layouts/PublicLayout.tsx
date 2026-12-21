@@ -38,16 +38,24 @@ export const PublicLayout: React.FC = () => {
   const dashboardPath = isRecruiterOrAdmin ? '/recruiter/dashboard' : '/candidate/applications';
 
   return (
-    <div className="flex min-h-screen flex-col selection:bg-ember-500 selection:text-brand-950">
+    <div className="frame min-h-screen selection:bg-ember-500 selection:text-brand-950">
       <SiteHeader isAuthenticated={isAuthenticated} dashboardPath={dashboardPath} onSignOut={logout} />
-      {/* The landing page draws its own full-width sections, also behind the floating header */}
-      <main className={isHome ? 'flex-1' : 'mx-auto w-full max-w-[92rem] flex-1 px-4 pb-20 pt-24 sm:px-8 sm:pt-28'}>
-        <Outlet />
+      {/* Each section of the landing page is a box of its own; other pages sit in one box */}
+      <main className={isHome ? 'flex flex-1 flex-col gap-(--gap) [&>section]:box' : 'box flex-1 bg-mist-50'}>
+        {isHome ? (
+          <Outlet />
+        ) : (
+          <div className="mx-auto w-full max-w-[92rem] px-4 pb-20 pt-24 sm:px-8 sm:pt-28">
+            <Outlet />
+          </div>
+        )}
       </main>
       <SiteFooter
         large={isHome}
         action={isAuthenticated ? { to: dashboardPath, label: 'Go to dashboard' } : { to: '/register', label: 'Create free account' }}
       />
+      {/* Room for the bar of icons at the bottom of the screen on phones */}
+      <div aria-hidden="true" className="h-16 shrink-0 lg:hidden" />
     </div>
   );
 };

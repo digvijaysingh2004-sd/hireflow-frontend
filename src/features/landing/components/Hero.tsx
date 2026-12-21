@@ -1,104 +1,134 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Pause, Play, Search } from 'lucide-react';
-import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
-import type { PeopleScene } from '../peopleScene';
-import { useIsDark } from '../../../lib/theme';
-import { HeroCards } from './HeroCards';
-import { Magnetic } from './Magnetic';
-import { RisingText } from './RisingText';
-import { StatusCard } from './StatusCard';
+import {
+  easeInOut,
+  motion,
+  useInView,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
+import { introWillPlay } from './Intro';
+import { FocusText } from './TextEffects';
+import { AboutCopy, Film, Statement } from './About';
+import { useShrinkInto, useWideScreen } from '../useShrinkInto';
 
 interface HeroProps {
-  secondary: { to: string; label: string };
   /** Number of published jobs, once known. */
   openRoles?: number;
 }
 
-const IDEAS = ['React', 'Designer', 'DevOps'];
+const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** A ring of people in 3D. While it is scrolled, one card comes forward and opens into a full-screen film. */
-export const Hero: React.FC<HeroProps> = ({ secondary, openRoles }) => {
+const PauseButton: React.FC<{ paused: boolean; onToggle: () => void }> = ({ paused, onToggle }) => (
+  <button
+    type="button"
+    onClick={onToggle}
+    aria-label={paused ? 'Play film' : 'Pause film'}
+    className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-white glass-dark"
+  >
+    {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+  </button>
+);
+
+/**
+ * The opening of the landing page, told as one scene:
+ * 1. A film fills the screen, with the headline over it and small product cards beside it.
+ * 2. While scrolling, the headline leaves, the film goes out of focus and a glass card rises
+ *    over it, its words lighting up one by one.
+ * 3. The film then shrinks, card and all, into the right column of the About section, and the
+ *    text of that section comes in on the left.
+ * On phones, and for people who prefer less motion, the hero is one screen and About follows
+ * as its own section.
+ */
+export const Hero: React.FC<HeroProps> = ({ openRoles }) => {
   const sectionRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const sceneRef = useRef<PeopleScene | null>(null);
   const navigate = useNavigate();
   const reduced = useReducedMotion();
-  const dark = useIsDark();
+  const wide = useWideScreen();
+  // Phones get the same scene as laptops; only people who prefer less motion get a still hero
+  const merged = !reduced;
   const inView = useInView(sectionRef);
-  const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [introHidden, setIntroHidden] = useState(false);
   const [search, setSearch] = useState('');
+  const [heroGone, setHeroGone] = useState(false);
+  const [settled, setSettled] = useState(false);
+  // The intro curtain covers the page for a moment; the hero waits for it so its animation is seen
+  const [start] = useState(() => (introWillPlay() && !reduced ? 1.45 : 0.15));
+  const at = (offset: number) => start + offset;
 
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: merged ? ['start start', 'end end'] : ['start start', 'end start'],
+  });
   const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
+  // Without the merged scene the whole range is one screen, so the steps are stretched
+  const k = merged ? 1 : 2.2;
 
-  // The headline stays until the film has grown over it, so the screen is never empty
-  const titleOpacity = useTransform(smooth, [0.4, 0.49], [1, 0]);
-  const introOpacity = useTransform(smooth, [0.12, 0.3], [1, 0]);
-  const panelY = useTransform(smooth, [0.1, 0.32], [0, 120]);
-  const filmOpacity = useTransform(smooth, [0.66, 0.8], [0, 1]);
-  const filmY = useTransform(smooth, [0.66, 0.84], [90, 0]);
+  const heroOpacity = useTransform(smooth, [0.03 * k, 0.2 * k], [1, 0]);
+  const heroY = useTransform(smooth, [0, 0.28 * k], [0, -180]);
+  const heroBlur = useTransform(smooth, [0.03 * k, 0.2 * k], ['blur(0px)', 'blur(10px)']);
+  // The film goes out of focus as the card comes over it, like the camera refocusing on the card
+  const filmBlur = useTransform(smooth, [0.06, 0.3], ['blur(0px)', 'blur(16px)']);
+  const shade = useTransform(smooth, [0.05, 0.3], [0.5, 0.3]);
 
-  useMotionValueEvent(smooth, 'change', (value) => {
-    sceneRef.current?.setProgress(value);
-    setIntroHidden(value > 0.3);
+  const rise = useTransform(smooth, [0.1, 0.34], [1, 0], { ease: easeInOut });
+  const cardOpacity = useTransform(smooth, [0.1, 0.2], [0, 1]);
+  const light = useTransform(smooth, [0.2, 0.42], [0, 1]);
+  const shrink = useTransform(smooth, [0.46, 0.7], [0, 1], { ease: easeInOut });
+  const copyOpacity = useTransform(smooth, [0.62, 0.74], [0, 1]);
+  const framePause = useTransform(smooth, [0.7, 0.78], [0, 1]);
+  // Big while the film fills the screen, its own size once it sits in the frame
+  const cardScale = useTransform(shrink, [0, 1], wide ? [1.25, 1] : [1, 0.86]);
+
+  useMotionValueEvent(smooth, 'change', (v) => {
+    setHeroGone(v > (merged ? 0.2 : 0.45));
+    setSettled(v > 0.66);
   });
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const video = videoRef.current;
-    // Without WebGL the poster behind the canvas stays visible
-    if (!canvas || !video || typeof WebGLRenderingContext === 'undefined') return;
-    let cancelled = false;
-    const resizer = new ResizeObserver(() => sceneRef.current?.resize());
-
-    const start = async () => {
-      try {
-        const { createPeopleScene } = await import('../peopleScene');
-        const scene = await createPeopleScene(canvas, video);
-        if (cancelled) {
-          scene.dispose();
-          return;
-        }
-        sceneRef.current = scene;
-        scene.setProgress(smooth.get());
-        resizer.observe(canvas);
-        setReady(true);
-      } catch {
-        // Same fallback as without WebGL
-      }
+  // The film layer is clipped to the box that shrinks from the full screen into the slot
+  const box = useShrinkInto(screenRef, slotRef, shrink, 0, merged);
+  const screenW = useMotionValue(0);
+  const screenH = useMotionValue(0);
+  useLayoutEffect(() => {
+    const el = screenRef.current;
+    if (!el) return;
+    const measure = () => {
+      screenW.set(el.clientWidth);
+      screenH.set(el.clientHeight);
     };
-    void start();
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [screenW, screenH]);
 
-    const onPointer = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      sceneRef.current?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
-    };
-    window.addEventListener('pointermove', onPointer, { passive: true });
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener('pointermove', onPointer);
-      resizer.disconnect();
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
-    };
-  }, [smooth]);
+  const clipPath = useTransform(() => {
+    const t = box.top.get();
+    const l = box.left.get();
+    const w = box.width.get();
+    const h = box.height.get();
+    const W = screenW.get();
+    const H = screenH.get();
+    const r = 32 * shrink.get();
+    if (!merged || !w || !W) return 'inset(0px)';
+    return `inset(${t}px ${Math.max(0, W - l - w)}px ${Math.max(0, H - t - h)}px ${l}px round ${r}px)`;
+  });
+  const cardY = useTransform(() => rise.get() * screenH.get() * 0.8);
 
   useEffect(() => {
-    if (ready) sceneRef.current?.setDark(dark);
-  }, [ready, dark]);
-
-  useEffect(() => {
-    const moving = inView && !paused && !reduced;
-    if (ready) sceneRef.current?.setRunning(moving);
-    // Browsers may refuse to play, e.g. in low power mode; the scene then shows the poster
-    if (moving) videoRef.current?.play()?.catch(() => undefined);
+    // Browsers may refuse to play, e.g. in low power mode; the poster stays then.
+    const visible = merged || !heroGone;
+    if (inView && visible && !paused && !reduced) videoRef.current?.play()?.catch(() => undefined);
     else videoRef.current?.pause();
-  }, [ready, inView, paused, reduced]);
+  }, [inView, paused, reduced, heroGone, merged]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,132 +136,135 @@ export const Hero: React.FC<HeroProps> = ({ secondary, openRoles }) => {
     navigate(text ? `/jobs?search=${encodeURIComponent(text)}` : '/jobs');
   };
 
+  const enter = (offset: number) => ({
+    initial: { opacity: 0, y: 24, filter: 'blur(8px)' },
+    animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+    transition: { duration: 1, delay: at(offset), ease: EASE },
+  });
+
+  const togglePause = () => setPaused((p) => !p);
+
   return (
-    <section ref={sectionRef} className="relative h-[240vh]">
-      <div className="sticky top-0 h-svh overflow-hidden bg-mist-100">
-        <div
-          aria-hidden="true"
-          className="absolute -right-[10%] top-[18%] h-[85vmax] w-[85vmax] animate-drift rounded-full bg-[radial-gradient(circle,rgb(255_154_69/0.42),rgb(255_189_133/0.16)_38%,transparent_66%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -left-[25%] -top-[30%] h-[80vmax] w-[80vmax] animate-drift rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.95),transparent_65%)] [animation-delay:-9s] dark:hidden"
-        />
-        <div aria-hidden="true" className="absolute inset-0 paper" />
-        {!ready && (
-          <img
-            src="/media/film-poster.webp"
-            alt=""
-            className="absolute inset-x-0 bottom-0 top-[45%] mx-auto h-[45%] w-[min(86vw,60rem)] rounded-[2rem] object-cover opacity-30"
-          />
+    <section ref={sectionRef} className={`relative ${merged ? 'h-[400vh]' : ''}`}>
+      <div ref={screenRef} className={`${merged ? 'box-screen' : 'relative h-[calc(100svh-2*var(--gap))] overflow-hidden'} bg-mist-50`}>
+        {/* 3. The About section, which the scene ends in */}
+        {merged && (
+          <div className="absolute inset-0 mx-auto flex max-w-[92rem] flex-col gap-6 px-4 pb-24 pt-24 lg:grid lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16 lg:px-8 lg:pb-10">
+            <motion.div style={{ opacity: copyOpacity }} className={settled ? '' : 'pointer-events-none'}>
+              <AboutCopy show={settled} compact={!wide} />
+            </motion.div>
+            <div ref={slotRef} className="min-h-0 flex-1 lg:h-[min(76svh,44rem)] lg:flex-none" />
+          </div>
         )}
-        {/* Only a source for the 3D scene; it must stay in the page to keep playing */}
-        <video ref={videoRef} aria-hidden="true" tabIndex={-1} muted loop playsInline preload="auto" className="absolute h-px w-px opacity-0">
-          <source src="/media/film-small.mp4" type="video/mp4" media="(max-width: 767px)" />
-          <source src="/media/film.mp4" type="video/mp4" />
-        </video>
 
-        <motion.h1
-          style={{ opacity: titleOpacity }}
-          className="absolute inset-x-0 top-[max(13svh,6.25rem)] px-3 text-center font-display text-[min(10.4vw,7svh)] sm:text-[clamp(2.9rem,min(7vw,11.4svh),7rem)] font-medium leading-[0.98] tracking-[-0.045em] sm:top-[14svh]"
-        >
-          <span className="block">
-            <RisingText text="Meet the work" delay={0.5} />
-          </span>{' '}
-          <span className="block">
-            <RisingText text="you were made for" delay={0.68} />
-          </span>
-        </motion.h1>
-
-        <canvas
-          ref={canvasRef}
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}
-        />
-
-        <motion.div style={{ opacity: introOpacity }} className={introHidden ? 'invisible' : ''}>
-          <HeroCards openRoles={openRoles} />
+        {/* The film: it fills the hero and becomes the picture of the About section */}
+        <motion.div style={{ clipPath }} className="absolute inset-0 z-10 bg-brand-950">
+          {reduced ? (
+            <img src="/media/interview-poster.webp" alt="" className="h-full w-full object-cover" />
+          ) : (
+            <motion.div style={{ filter: filmBlur }} className="absolute -inset-10">
+              <Film ref={videoRef} />
+            </motion.div>
+          )}
+          <motion.div aria-hidden="true" style={{ opacity: shade }} className="absolute inset-0 bg-brand-950" />
+          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-brand-950/70 via-transparent to-brand-950/30" />
         </motion.div>
 
+        {/* 1. The hero itself: one headline, one line under it, a short text and a search, one card */}
         <motion.div
-          style={{ opacity: introOpacity, y: reduced ? 0 : panelY }}
-          className={`absolute inset-x-0 bottom-0 mx-auto flex max-w-[92rem] flex-col justify-between gap-4 p-4 sm:p-8 lg:flex-row lg:items-end ${introHidden ? 'invisible' : ''}`}
+          style={reduced ? undefined : { opacity: heroOpacity, y: heroY, filter: heroBlur }}
+          className={`absolute inset-0 z-20 mx-auto flex max-w-[92rem] flex-col px-4 pb-24 pt-28 text-white sm:px-8 lg:pb-10 ${
+            heroGone ? 'invisible' : ''
+          }`}
         >
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1, delay: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="hidden max-w-xs rounded-3xl p-6 glass lg:block"
-          >
-            <p className="text-lg leading-snug">
-              Open roles, live application status and interviews, for candidates and recruiters in one place.
-            </p>
-            <Link to={secondary.to} className="group mt-4 inline-flex min-h-11 items-center gap-2 font-semibold">
-              {secondary.label}
-              <ArrowRight className="h-5 w-5 text-ember-700 transition-transform group-hover:translate-x-1" />
-            </Link>
+          <div className="flex flex-1 flex-col items-center justify-center text-center">
+            <motion.p {...enter(0)} className="eyebrow flex items-center gap-2.5 text-white/80">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inset-0 rounded-full bg-ember-400 motion-safe:animate-ping" />
+                <span className="relative h-1.5 w-1.5 rounded-full bg-ember-400" />
+              </span>
+              Jobs · Applications · Interviews
+            </motion.p>
+
+            <h1 className="mt-6 font-serif text-[clamp(3.2rem,13vw,5rem)] font-normal leading-[0.92] tracking-[-0.02em] [text-shadow:0_4px_50px_rgb(11_14_18/0.35)] sm:text-[clamp(5rem,min(10.5vw,17svh),11rem)]">
+              <span className="block">
+                <FocusText text="Meet the work" delay={at(0.1)} />
+              </span>
+              <span className="block">
+                <FocusText text="you were " delay={at(0.35)} />
+                <span className="text-ember-300">
+                  <FocusText text="made for" delay={at(0.55)} italic />
+                </span>
+              </span>
+            </h1>
+
+            <motion.p {...enter(1)} className="eyebrow mt-7 text-white/70">
+              Find a role &nbsp;+&nbsp; apply in minutes &nbsp;+&nbsp; follow every step
+            </motion.p>
+          </div>
+
+          <div className="grid w-full items-end gap-5 sm:grid-cols-2 sm:gap-8">
+            <motion.div {...enter(1.2)} className="max-w-md">
+              <p className="hidden max-w-sm text-[15px] leading-relaxed text-white/80 sm:block">
+                HireFlow puts jobs, applications and interviews on one page, so you always know where you stand.
+              </p>
+              <form onSubmit={submit} role="search" className="mt-5">
+                <label htmlFor="hero-search" className="sr-only">
+                  Search jobs by title or skill
+                </label>
+                <div className="flex items-center gap-2 rounded-full border border-white/25 bg-white/10 p-1.5 pl-5 backdrop-blur-md transition-colors focus-within:border-ember-400 focus-within:bg-white/15">
+                  <Search className="h-5 w-5 shrink-0 text-white/70" />
+                  <input
+                    id="hero-search"
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Job title or skill"
+                    className="h-10 min-w-0 flex-1 bg-transparent text-base text-white outline-hidden placeholder:text-white/60"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Search"
+                    className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-brand-950 transition-colors hover:bg-ember-500"
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+
+            <motion.div {...enter(1.35)} className="flex items-end gap-3 sm:justify-self-end">
+              <Link
+                to="/jobs"
+                className="group flex min-w-[17rem] items-center justify-between gap-6 rounded-2xl p-4 pl-5 text-ink-950 transition-transform hover:-translate-y-0.5 glass"
+              >
+                <span>
+                  <span className="eyebrow block text-ink-500">Open roles</span>
+                  <span className="mt-1 flex items-baseline gap-2">
+                    <span className="font-serif text-5xl leading-none">{openRoles ?? '—'}</span>
+                    <span className="text-sm text-ink-600">updated live</span>
+                  </span>
+                </span>
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-action text-on-action transition-colors group-hover:bg-ember-500 group-hover:text-brand-950">
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-45" />
+                </span>
+                <span className="sr-only">Browse open roles</span>
+              </Link>
+              {!reduced && <PauseButton paused={paused} onToggle={togglePause} />}
+            </motion.div>
+          </div>
+        </motion.div>
+
+        {/* 2. The card rises over the film and then travels with it into the frame */}
+        {merged && (
+          <motion.div style={box} className="pointer-events-none absolute z-30 flex items-center justify-center p-3 sm:p-8">
+            <motion.div style={{ y: cardY, opacity: cardOpacity, scale: cardScale }} className="flex w-full justify-center">
+              <Statement light={light} />
+            </motion.div>
+            <motion.div style={{ opacity: framePause }} className={`absolute bottom-3 right-3 hidden sm:block sm:bottom-5 sm:right-5 ${settled ? 'pointer-events-auto' : ''}`}>
+              <PauseButton paused={paused} onToggle={togglePause} />
+            </motion.div>
           </motion.div>
-
-          <motion.form
-            onSubmit={submit}
-            role="search"
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1, delay: 1.1, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto w-full max-w-md rounded-[2rem] p-3 glass lg:mx-0"
-          >
-            <label htmlFor="hero-search" className="block px-3 pb-2 pt-1 font-medium min-[360px]:text-lg">
-              What do you want to do next?
-            </label>
-            <div className="flex items-center gap-2 rounded-full bg-surface p-1.5 pl-5">
-              <Search className="h-5 w-5 shrink-0 text-ink-500" />
-              <input
-                id="hero-search"
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Job title or skill"
-                className="h-11 min-w-0 flex-1 bg-transparent text-base outline-hidden placeholder:text-ink-500"
-              />
-              <Magnetic>
-                <button type="submit" className="btn min-h-11 bg-ember-500 px-5 text-brand-950 hover:bg-ember-400">
-                  Search
-                </button>
-              </Magnetic>
-            </div>
-            <p className="hidden items-center gap-1 px-3 pt-2 text-[15px] lg:flex">
-              <span className="text-ink-500">Try</span>
-              {IDEAS.map((idea) => (
-                <Link key={idea} to={`/jobs?search=${idea}`} className="rounded-full px-3 py-1.5 font-medium transition-colors hover:bg-surface">
-                  {idea}
-                </Link>
-              ))}
-            </p>
-            <Link to={secondary.to} className="flex min-h-11 items-center justify-center gap-2 pt-1 font-semibold lg:hidden">
-              {secondary.label} <ArrowRight className="h-4 w-4" />
-            </Link>
-          </motion.form>
-        </motion.div>
-
-        <motion.div
-          style={{ opacity: filmOpacity, y: reduced ? 0 : filmY }}
-          className="pointer-events-none absolute inset-0 mx-auto flex max-w-[92rem] flex-col justify-end gap-8 p-5 pb-12 text-white sm:p-8 sm:pb-16 lg:flex-row lg:items-end lg:justify-between"
-        >
-          <p className="max-w-4xl font-display text-[clamp(3rem,8vw,8rem)] font-medium leading-[0.96] tracking-[-0.045em]">
-            From first hello to first day
-          </p>
-          <StatusCard className="hidden shrink-0 glass-dark sm:block" />
-        </motion.div>
-
-        {ready && !reduced && (
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            aria-label={paused ? 'Play animation' : 'Pause animation'}
-            className="absolute bottom-52 right-4 grid h-11 w-11 cursor-pointer place-items-center rounded-full glass sm:bottom-auto sm:right-[max(2rem,calc((100vw-88rem)/2))] sm:top-24"
-          >
-            {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-          </button>
         )}
       </div>
     </section>

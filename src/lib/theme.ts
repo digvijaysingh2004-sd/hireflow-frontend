@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 const KEY = 'hireflow_theme';
-const PAGE_COLOR = { light: '#eef1f1', dark: '#0b0e12' };
+const PAGE_COLOR = { light: '#ded5c8', dark: '#0b0e12' };
 const listeners = new Set<() => void>();
 
 // index.html sets the class before the first paint, so the page never flashes in the other theme
